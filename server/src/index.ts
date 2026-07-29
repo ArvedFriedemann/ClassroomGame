@@ -3,6 +3,9 @@ import { readFile } from 'fs/promises';
 import { WebSocketServer } from 'ws';
 import path from 'path';
 
+import { createSyncedStore } from './SyncedStore.ts';
+import type { GameState, ClientMsg } from '../../shared/types';
+
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
 
@@ -29,22 +32,26 @@ const httpServer = createServer(async (req, res) => {
   }
 });
 
-const wss = new WebSocketServer({ server: httpServer });
-
-wss.on('connection', (ws) => {
-  console.log('client connected');
-
-  ws.on('message', (data) => {
-    const message = data.toString();
-    for (const client of wss.clients) {
-      if (client !== ws && client.readyState === ws.OPEN) {
-        client.send(message);
-      }
-    }
-  });
-
-  ws.on('close', () => console.log('client disconnected'));
+createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0 }, (msg, state) => {
+  if (msg.type === 'increment') state.count++;
 });
+
+// const wss = new WebSocketServer({ server: httpServer });
+
+// wss.on('connection', (ws) => {
+//   console.log('client connected');
+
+//   ws.on('message', (data) => {
+//     const message = data.toString();
+//     for (const client of wss.clients) {
+//       if (client !== ws && client.readyState === ws.OPEN) {
+//         client.send(message);
+//       }
+//     }
+//   });
+
+//   ws.on('close', () => console.log('client disconnected'));
+// });
 
 httpServer.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
