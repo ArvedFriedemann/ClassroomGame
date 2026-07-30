@@ -32,8 +32,15 @@ const httpServer = createServer(async (req, res) => {
   }
 });
 
-createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0 }, (msg, state) => {
-  if (msg.type === 'increment') state.count++;
+createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0 , messages: {}}, (msg, state) => {
+  if (msg.type === 'increment') {
+    state.messages[state.count] = "msg "+state.count
+    const ids = Object.keys(state.messages);
+    if(ids.length > 2) {
+        delete state.messages[Number(ids[0])];
+    }
+    state.count++
+  }
 });
 
 // const wss = new WebSocketServer({ server: httpServer });

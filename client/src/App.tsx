@@ -1,4 +1,5 @@
 //import { createSignal } from 'solid-js'
+import { Index } from "solid-js";
 import solidLogo from './assets/solid.svg'
 import viteLogo from './assets/vite.svg'
 import heroImg from './assets/hero.png'
@@ -7,9 +8,10 @@ import './App.css'
 import { createSyncedStore } from './SyncedStore.ts';
 import type { GameState, ClientMsg } from '../../shared/types';
 
+
 function App() {
   // const [count, setCount] = createSignal(0)
-  const { state, send } = createSyncedStore<GameState, ClientMsg>('ws://localhost:8080', { count: 0 });
+  const { state, send } = createSyncedStore<GameState, ClientMsg>('ws://localhost:8080', { count: 0, messages: {}});
 
   return (
     <>
@@ -32,6 +34,12 @@ function App() {
         >
           Count is {state.count}
         </button>
+        <Index each={Object.entries(state.messages)}>
+          {(entry) => {
+            const [_, msg] = entry();
+            return <div>{msg}</div>;
+          }}
+        </Index>
       </section>
     </>
   )
