@@ -35,10 +35,7 @@ function App() {
                     Count is {state.count}
                 </button>
                 <Index each={Object.entries(state.messages)}>
-                    {(entry) => {
-                        const [_, msg] = entry();
-                        return <div>{msg}</div>;
-                    }}
+                    {(entry) => <div>{entry()[1]}</div>}
                 </Index>
             </section>
         </>
