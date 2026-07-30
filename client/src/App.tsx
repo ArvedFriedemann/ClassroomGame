@@ -11,7 +11,9 @@ import type { GameState, ClientMsg } from '../../shared/types';
 
 function App() {
     // const [count, setCount] = createSignal(0)
-    const { state, send } = createSyncedStore<GameState, ClientMsg>('ws://localhost:8080', { count: 0, messages: {} });
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
+    const { state, send } = createSyncedStore<GameState, ClientMsg>(wsUrl, { count: 0, messages: {} });
 
     return (
         <>
