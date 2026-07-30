@@ -10,39 +10,39 @@ import type { GameState, ClientMsg } from '../../shared/types';
 
 
 function App() {
-  // const [count, setCount] = createSignal(0)
-  const { state, send } = createSyncedStore<GameState, ClientMsg>('ws://localhost:8080', { count: 0, messages: {}});
+    // const [count, setCount] = createSignal(0)
+    const { state, send } = createSyncedStore<GameState, ClientMsg>('ws://localhost:8080', { count: 0, messages: {} });
 
-  return (
-    <>
-      <section id="center">
-        <div class="hero">
-          <img src={heroImg} class="base" width="170" height="179" alt="" />
-          <img src={solidLogo} class="framework" alt="Solid logo" />
-          <img src={viteLogo} class="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          class="counter"
-          onClick={() => send({ type: "increment"})}
-        >
-          Count is {state.count}
-        </button>
-        <Index each={Object.entries(state.messages)}>
-          {(entry) => {
-            const [_, msg] = entry();
-            return <div>{msg}</div>;
-          }}
-        </Index>
-      </section>
-    </>
-  )
+    return (
+        <>
+            <section id="center">
+                <div class="hero">
+                    <img src={heroImg} class="base" width="170" height="179" alt="" />
+                    <img src={solidLogo} class="framework" alt="Solid logo" />
+                    <img src={viteLogo} class="vite" alt="Vite logo" />
+                </div>
+                <div>
+                    <h1>Get started</h1>
+                    <p>
+                        Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    class="counter"
+                    onClick={() => send({ type: "increment" })}
+                >
+                    Count is {state.count}
+                </button>
+                <Index each={Object.entries(state.messages)}>
+                    {(entry) => {
+                        const [_, msg] = entry();
+                        return <div>{msg}</div>;
+                    }}
+                </Index>
+            </section>
+        </>
+    )
 }
 
 export default App
