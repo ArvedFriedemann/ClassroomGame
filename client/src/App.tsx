@@ -1,47 +1,46 @@
-//import { createSignal } from 'solid-js'
-import { Index } from "solid-js";
-import solidLogo from './assets/solid.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { createSignal, onMount, Show } from "solid-js";
+import Game from "./Game";
 import './App.css'
 
-import { createSyncedStore } from './SyncedStore.ts';
-import type { GameState, ClientMsg } from '../../shared/types';
-
-
 function App() {
-    // const [count, setCount] = createSignal(0)
-    const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
-    const { state, send } = createSyncedStore<GameState, ClientMsg>(wsUrl, { count: 0, messages: {} });
+    const [loggedIn, setLoggedIn] = createSignal<boolean | null>(null); // null = still checking
+
+    onMount(async () => {
+        const res = await fetch('/api/me', { credentials: 'include' });
+        setLoggedIn((await res.json()).loggedIn);
+    });
+
+    const login = async (name: string, pw: string) => {
+        const res = await fetch('/api/login', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, pw }),
+        });
+        setLoggedIn(res.ok);
+    };
 
     return (
-        <>
-            <section id="center">
-                <div class="hero">
-                    <img src={heroImg} class="base" width="170" height="179" alt="" />
-                    <img src={solidLogo} class="framework" alt="Solid logo" />
-                    <img src={viteLogo} class="vite" alt="Vite logo" />
-                </div>
-                <div>
-                    <h1>Get started</h1>
-                    <p>
-                        Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-                    </p>
-                </div>
-                <button
-                    type="button"
-                    class="counter"
-                    onClick={() => send({ type: "increment" })}
-                >
-                    Count is {state.count}
-                </button>
-                <Index each={Object.entries(state.messages)}>
-                    {(entry) => <div>{entry()[1]}</div>}
-                </Index>
-            </section>
-        </>
-    )
+        <Show when={loggedIn() !== null} fallback={<p>Loading…</p>}>
+            <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
+                <Game />
+            </Show>
+        </Show>
+    );
 }
 
-export default App
+function LoginScreen(props: { onLogin: (name: string, pw: string) => void }) {
+    let nameRef!: HTMLInputElement, pwRef!: HTMLInputElement;
+    return (
+        <form onSubmit={(e) => { e.preventDefault(); props.onLogin(nameRef.value, pwRef.value); }}>
+            <h1 style={{ margin: "0 0 0.5rem", "font-size": "1.5rem", "text-align": "center" }}>
+                Log in
+            </h1>
+            <input ref={nameRef} placeholder="name" />
+            <input ref={pwRef} type="password" placeholder="password" />
+            <button type="submit">Log in</button>
+        </form>
+    );
+}
+
+export default App;

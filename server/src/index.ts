@@ -3,6 +3,9 @@ import { readFile } from 'fs/promises';
 import { WebSocketServer } from 'ws';
 import path from 'path';
 
+import { LoginState } from './LoginState';
+import { encrypt } from './PWEncrypt';
+
 import { createSyncedStore } from './SyncedStore.ts';
 import type { GameState, ClientMsg } from '../../shared/types';
 
@@ -17,9 +20,51 @@ const MIME_TYPES: Record<string, string> = {
     '.json': 'application/json',
 };
 
+
+const loginState = new LoginState();
+// demo user so you can test end-to-end
+encrypt('demo-pw').then(pw => loginState.addUser({ name: 'demo', pw }));
+
+function parseCookies(header?: string): Record<string, string> {
+    const out: Record<string, string> = {};
+    (header ?? '').split(';').forEach(pair => {
+        const [k, ...v] = pair.trim().split('=');
+        if (k) out[k] = decodeURIComponent(v.join('='));
+    });
+    return out;
+}
+
+function readJsonBody(req: any): Promise<any> {
+    return new Promise((resolve, reject) => {
+        let body = '';
+        req.on('data', (c: Buffer) => body += c);
+        req.on('end', () => { try { resolve(JSON.parse(body)); } catch (e) { reject(e); } });
+    });
+}
+
 const httpServer = createServer(async (req, res) => {
     const urlPath = req.url === '/' ? '/index.html' : req.url ?? '/index.html';
     const filePath = path.join(CLIENT_DIST, urlPath);
+
+    if (req.method === 'POST' && req.url === '/api/login') {
+        const { name, pw } = await readJsonBody(req);
+        const id = loginState.findUserByName(name);
+        const token = id !== null ? await loginState.login(id, pw) : null;
+        if (!token) { res.writeHead(401).end('invalid credentials'); return; }
+        res.writeHead(200, {
+            'Set-Cookie': `session=${token}; HttpOnly; Path=/; SameSite=Strict`,
+            'Content-Type': 'application/json',
+        });
+        res.end(JSON.stringify({ ok: true }));
+        return;
+    }
+
+    if (req.method === 'GET' && req.url === '/api/me') {
+        const id = loginState.getIdFromToken(parseCookies(req.headers.cookie).session ?? '');
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ loggedIn: id !== null }));
+        return;
+    }
 
     try {
         const data = await readFile(filePath);
@@ -43,7 +88,9 @@ createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0, messages: {} }, 
         }
         state.count++
     }
-});
+},
+    (req) => loginState.getIdFromToken(parseCookies(req.headers.cookie).session ?? '')
+);
 
 // const wss = new WebSocketServer({ server: httpServer });
 
