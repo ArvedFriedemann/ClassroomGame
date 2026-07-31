@@ -32,6 +32,8 @@ const httpServer = createServer(async (req, res) => {
     }
 });
 
+
+
 createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0, messages: {} }, (msg, state) => {
     if (msg.type === 'increment') {
         state.messages[state.count] = "msg " + state.count
