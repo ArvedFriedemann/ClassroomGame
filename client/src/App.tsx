@@ -27,20 +27,34 @@ function App() {
         if (res.ok) { setCurrUserName(name) }
     };
 
+    const logout = async () => {
+        // const res = 
+        await fetch('/api/logout', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        setLoggedIn(false)
+        setCurrUserName("Unbekannt")
+    }
+
     function LoginScreen(props: { onLogin: (name: string, pw: string) => void }) {
         let usrRef!: HTMLInputElement, custPWRef!: HTMLInputElement
         return (
             <div class="flex-container">
                 <For each={userNames()}>{usrName => {
                     let pwRef!: HTMLInputElement;
+                    const [showRest, setShowRest] = createSignal<boolean>(false)
                     return (
-                    <form onSubmit={(e) => { e.preventDefault(); props.onLogin(usrName, pwRef.value); }}>
-                        <h1 style={{ margin: "0 0 0.5rem", "font-size": "1.5rem", "text-align": "center" }}>
-                            {usrName}
-                        </h1>
-                        <input ref={pwRef} type="password" placeholder="password" />
-                        <button type="submit">Log in</button>
-                    </form>
+                        <form onSubmit={(e) => { e.preventDefault(); props.onLogin(usrName, pwRef.value); }}>
+                            <button style={{ margin: "0 0 0.5rem", "font-size": "1.5rem", "text-align": "center" }} onclick={() => setShowRest(!showRest())}>
+                                {usrName}
+                            </button>
+                            <Show when={showRest()}>
+                                <input ref={pwRef} type="password" placeholder="password" />
+                                <button type="submit">Log in</button>
+                            </Show>
+                        </form>
                     )
                 }}
                 </For>
@@ -56,6 +70,7 @@ function App() {
     return (
         <Show when={loggedIn() !== null} fallback={<p>Loading…</p>}>
             <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
+            <div>Hallo {currUserName()}! <button onclick={logout}>Logout</button> </div>
                 <Game userName={currUserName} />
             </Show>
         </Show>

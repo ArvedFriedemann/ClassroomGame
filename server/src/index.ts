@@ -23,7 +23,7 @@ const MIME_TYPES: Record<string, string> = {
 
 const loginState = new LoginState();
 // demo user so you can test end-to-end
-encrypt('demo-pw').then(pw => loginState.addUser('demo', pw));
+encrypt('').then(pw => loginState.addUser('demo', pw));
 encrypt('XKC3').then(pw => loginState.addUser('admin', pw));
 
 function parseCookies(header?: string): Record<string, string> {
@@ -59,10 +59,21 @@ const httpServer = createServer(async (req, res) => {
         return;
     }
 
+    if (req.method === 'POST' && req.url === '/api/logout') {
+        const user = loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '');
+        if (user !== null) { 
+            loginState.logout(user) 
+            synchedStore.disconnectUser(user)
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true }));
+        return;
+    }
+
     if (req.method === 'GET' && req.url === '/api/me') {
         const user = loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '');
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ userName: user, userNames: user === null ? loginState.UserNames().filter(name => name !== "admin") : []}));
+        res.end(JSON.stringify({ userName: user, userNames: user === null ? loginState.UserNames().filter(name => name !== "admin") : [] }));
         return;
     }
 
@@ -79,7 +90,7 @@ const httpServer = createServer(async (req, res) => {
 
 
 
-createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0, messages: {} }, (msg, state) => {
+const synchedStore = createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0, messages: {} }, (msg, state) => {
     if (msg.type === 'increment') {
         state.messages[state.count] = "msg " + state.count
         const ids = Object.keys(state.messages);

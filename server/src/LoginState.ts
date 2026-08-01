@@ -30,6 +30,14 @@ export class LoginState {
         return token;
     }
 
+    public logout(name: UserName) {
+        if(name in this.users){
+            if(this.users[name].sessionToken !== null) {
+                delete this.tokenToId[this.users[name].sessionToken]
+            }
+        }
+    }
+
     public getUserFromToken(token: SessionToken): UserName | null {
         return token in this.tokenToId ? this.tokenToId[token] : null;
     }

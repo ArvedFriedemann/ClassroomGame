@@ -17,7 +17,7 @@ export function createSyncedStore<TState extends object, TMsg extends { type: st
         },
     });
     const state = initial;
-    const connections = new Map<number, WebSocket>(); // userId -> live connection
+    const connections = new Map<string, WebSocket>(); // userId -> live connection
 
     const broadcast = () => {
         const data = JSON.stringify({ type: 'full', state });
@@ -25,7 +25,7 @@ export function createSyncedStore<TState extends object, TMsg extends { type: st
     };
 
     wss.on('connection', (ws, req) => {
-        const userId = (req as any).userId as number;
+        const userId = (req as any).userId as string;
         (ws as any).userId = userId;
 
         // if this user already has a live connection, close it
@@ -45,5 +45,13 @@ export function createSyncedStore<TState extends object, TMsg extends { type: st
         });
     });
 
-    return { state };
+    const disconnectUser = (userId: string, code = 4000, reason = 'logged out') => {
+        const existing = connections.get(userId);
+        if (existing && existing.readyState === WebSocket.OPEN) {
+            existing.close(code, reason);
+        }
+        connections.delete(userId);
+    };
+
+    return { state, disconnectUser };
 }
