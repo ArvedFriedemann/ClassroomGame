@@ -18,16 +18,17 @@ export class LoginState {
     }
 
     public async login(name: UserName, pw: string): Promise<SessionToken | null> {
-        const same = await compare(pw, this.users[name].pw);
-        if (!same) return null;
+        if(!(name in this.users)) { return null }
+        const same = await compare(pw, this.users[name].pw)
+        if (!same) return null
 
-        const oldToken = this.users[name].sessionToken;
-        if (oldToken) delete this.tokenToId[oldToken]; // kill the previous session
+        const oldToken = this.users[name].sessionToken
+        if (oldToken) delete this.tokenToId[oldToken] // kill the previous session
 
-        const token = randomBytes(32).toString("hex");
-        this.users[name].sessionToken = token;
-        this.tokenToId[token] = name;
-        return token;
+        const token = randomBytes(32).toString("hex")
+        this.users[name].sessionToken = token
+        this.tokenToId[token] = name
+        return token
     }
 
     public logout(name: UserName) {
