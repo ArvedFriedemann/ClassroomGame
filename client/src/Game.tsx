@@ -21,11 +21,6 @@ function Game(props: {userName: () => string}) {
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                 <section id="center">
-                    <div class="hero">
-                        <img src={heroImg} class="base" width="170" height="179" alt="" />
-                        <img src={solidLogo} class="framework" alt="Solid logo" />
-                        <img src={viteLogo} class="vite" alt="Vite logo" />
-                    </div>
                     <div>
                         <h1>Hallo {props.userName()}</h1>
                     </div>
