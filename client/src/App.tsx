@@ -48,7 +48,7 @@ function App() {
                     const [showRest, setShowRest] = createSignal<boolean>(false)
                     return (
                         <form onSubmit={(e) => { e.preventDefault(); props.onLogin(usrName, pwRef.value); }}>
-                            <button style={{ margin: "0 0 0.5rem", "font-size": "1.5rem", "text-align": "center" }} onclick={() => setShowRest(!showRest())}>
+                            <button type="button" onclick={() => setShowRest(!showRest())}>
                                 {usrName}
                             </button>
                             <Show when={showRest()}>
@@ -60,7 +60,7 @@ function App() {
                 }}
                 </For>
                 <form onSubmit={(e) => { e.preventDefault(); props.onLogin(usrRef.value, custPWRef.value); }}>
-                    <button style={{ margin: "0 0 0.5rem", "font-size": "1.5rem", "text-align": "center" }} onclick={() => setShowCust(!showCust())}>Indiv. Login</button>
+                    <button type="button" onclick={() => setShowCust(!showCust())}>Indiv. Login</button>
                     <Show when={showCust()}>
                         <input ref={usrRef} placeholder="name" />
                         <input ref={custPWRef} type="password" placeholder="password" />
@@ -74,7 +74,7 @@ function App() {
     return (
         <Show when={loggedIn() !== null} fallback={<p>Loading…</p>}>
             <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
-                <div>Hallo {currUserName()}! <button onclick={logout}>Logout</button> </div>
+                <div>Hallo {currUserName()}! <button type="button" onclick={logout}>Logout</button> </div>
                 <Game userName={currUserName} />
             </Show>
         </Show>

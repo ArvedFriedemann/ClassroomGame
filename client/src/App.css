@@ -33,7 +33,7 @@ form input:focus {
     border-color: #9ca3af;
 }
 
-form button {
+button {
     padding: 0.7rem;
     border: none;
     border-radius: 6px;
@@ -45,7 +45,7 @@ form button {
     transition: background 0.15s ease;
 }
 
-form button:hover {
+button:hover {
     background: #1f2937;
 }
 
