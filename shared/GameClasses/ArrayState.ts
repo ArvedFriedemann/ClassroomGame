@@ -4,11 +4,11 @@ import { BooleanEnvironment } from "./BooleanEnvironment";
 export class ArrayState2D<A> implements BooleanEnvironment {
     public constructor(
         public defaultCell: A,
-        public state: {[x: number]: {[y: number]: A}} = {},
+        public state: { [x: number]: { [y: number]: A } } = {},
         public solid: (a: A) => boolean,
         public neighbourhoodRadius: number = 1,
         public transition: (curr: A, neighbour: (diff: Vec2) => A) => A
-    ){}
+    ) { }
 
     getCell(pos: Vec2): A {
         const p = pos.floor();
@@ -30,12 +30,17 @@ export class ArrayState2D<A> implements BooleanEnvironment {
         this.state[p.x][p.y] = next;
     }
 
-    canMove(from: Vec2, to: Vec2): boolean {
+    canMove(from: Vec2, to: Vec2): Vec2 {
         let pos = from.floor();
         const end = to.floor();
 
-        if (this.isSolidAt(pos)) return false;
-        if (pos.equals(end)) return true;
+        // If we start out of bounds (already inside solid space), movement is
+        // unrestricted until we reach open ground — players can always unstuck
+        // themselves rather than getting permanently wedged. Once we do reach
+        // open ground, normal collision applies from then on.
+        let escaped = !this.isSolidAt(pos);
+
+        if (pos.equals(end)) return to;
 
         const delta = to.sub(from);
         const step = delta.sign();
@@ -44,32 +49,44 @@ export class ArrayState2D<A> implements BooleanEnvironment {
         const tDeltaY = delta.y !== 0 ? Math.abs(1 / delta.y) : Infinity;
 
         let tMaxX = delta.x > 0 ? ((pos.x + 1) - from.x) / delta.x
-                  : delta.x < 0 ? (pos.x - from.x) / delta.x
-                  : Infinity;
+            : delta.x < 0 ? (pos.x - from.x) / delta.x
+                : Infinity;
         let tMaxY = delta.y > 0 ? ((pos.y + 1) - from.y) / delta.y
-                  : delta.y < 0 ? (pos.y - from.y) / delta.y
-                  : Infinity;
+            : delta.y < 0 ? (pos.y - from.y) / delta.y
+                : Infinity;
 
         while (!pos.equals(end)) {
+            let t: number;
+            const prev = pos;
+
             if (tMaxX < tMaxY) {
+                t = tMaxX;
                 tMaxX += tDeltaX;
                 pos = pos.add(new Vec2(step.x, 0));
             } else if (tMaxY < tMaxX) {
+                t = tMaxY;
                 tMaxY += tDeltaY;
                 pos = pos.add(new Vec2(0, step.y));
             } else {
-                const prev = pos;
+                t = tMaxX;
                 tMaxX += tDeltaX;
                 tMaxY += tDeltaY;
                 pos = pos.add(step);
-                if (this.isSolidAt(new Vec2(pos.x, prev.y)) && this.isSolidAt(new Vec2(prev.x, pos.y))) {
-                    return false;
+                if (escaped && this.isSolidAt(new Vec2(pos.x, prev.y)) && this.isSolidAt(new Vec2(prev.x, pos.y))) {
+                    return from.add(delta.scale(Math.min(t, 1)));
                 }
             }
-            if (this.isSolidAt(pos)) return false;
+
+            const cellSolid = this.isSolidAt(pos);
+
+            if (escaped && cellSolid) {
+                return from.add(delta.scale(Math.min(t, 1)));
+            }
+
+            if (!cellSolid) escaped = true;
         }
 
-        return true;
+        return to;
     }
 
     private isSolidAt(pos: Vec2): boolean {
