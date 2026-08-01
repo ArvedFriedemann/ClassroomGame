@@ -40,6 +40,7 @@ function App() {
 
     function LoginScreen(props: { onLogin: (name: string, pw: string) => void }) {
         let usrRef!: HTMLInputElement, custPWRef!: HTMLInputElement
+        const [showCust, setShowCust] = createSignal<boolean>(false)
         return (
             <div class="flex-container">
                 <For each={userNames()}>{usrName => {
@@ -59,9 +60,12 @@ function App() {
                 }}
                 </For>
                 <form onSubmit={(e) => { e.preventDefault(); props.onLogin(usrRef.value, custPWRef.value); }}>
-                    <input ref={usrRef} placeholder="name" />
-                    <input ref={custPWRef} type="password" placeholder="password" />
-                    <button type="submit">Log in</button>
+                    <button style={{ margin: "0 0 0.5rem", "font-size": "1.5rem", "text-align": "center" }} onclick={() => setShowCust(!showCust())}>Indiv. Login</button>
+                    <Show when={showCust()}>
+                        <input ref={usrRef} placeholder="name" />
+                        <input ref={custPWRef} type="password" placeholder="password" />
+                        <button type="submit">Log in</button>
+                    </Show>
                 </form>
             </div>
         );
@@ -70,7 +74,7 @@ function App() {
     return (
         <Show when={loggedIn() !== null} fallback={<p>Loading…</p>}>
             <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
-            <div>Hallo {currUserName()}! <button onclick={logout}>Logout</button> </div>
+                <div>Hallo {currUserName()}! <button onclick={logout}>Logout</button> </div>
                 <Game userName={currUserName} />
             </Show>
         </Show>
