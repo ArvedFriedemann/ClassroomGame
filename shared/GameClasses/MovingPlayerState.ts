@@ -32,11 +32,9 @@ export class MovingPlayerState {
         for(const p in this.players){
             const currPos = this.players[p].pos
             const newPos = currPos.add(this.players[p].velocity.scale(time))
-            if(this.environment.canMove(currPos, newPos)){
-                this.players[p].pos = newPos
-            } else {
-                this.stopPlayer(p)
-            }
+            const target = this.environment.canMove(currPos, newPos)
+            this.players[p].pos = target
+            // if(!target.equals(newPos)){ this.stopPlayer(p) } // might be done by just releasing the walking button
         }
     }
 
