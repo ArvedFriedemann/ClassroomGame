@@ -5,7 +5,7 @@ export function createSyncedStore<TState extends object, TMsg extends { type: st
     server: Server,
     initial: TState,
     reduce: (msg: TMsg, state: TState) => void,
-    authenticate: (req: IncomingMessage) => number | null,
+    authenticate: (req: IncomingMessage) => string | null,
 ) {
     const wss = new WebSocketServer({
         server,

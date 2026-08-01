@@ -1,13 +1,19 @@
 import { createSignal, onMount, Show } from "solid-js";
+import { For } from "solid-js";
 import Game from "./Game";
 import './App.css'
 
 function App() {
     const [loggedIn, setLoggedIn] = createSignal<boolean | null>(null); // null = still checking
+    const [userNames, setUserNames] = createSignal<string[]>([])
+    const [currUserName, setCurrUserName] = createSignal<string>("Unbekannt")
 
     onMount(async () => {
         const res = await fetch('/api/me', { credentials: 'include' });
-        setLoggedIn((await res.json()).loggedIn);
+        const jsn = await res.json()
+        setLoggedIn(jsn.userName !== null)
+        setCurrUserName(jsn.userName)
+        setUserNames(jsn.userNames)
     });
 
     const login = async (name: string, pw: string) => {
@@ -18,29 +24,43 @@ function App() {
             body: JSON.stringify({ name, pw }),
         });
         setLoggedIn(res.ok);
+        if (res.ok) { setCurrUserName(name) }
     };
+
+    function LoginScreen(props: { onLogin: (name: string, pw: string) => void }) {
+        let usrRef!: HTMLInputElement, custPWRef!: HTMLInputElement
+        return (
+            <div class="flex-container">
+                <For each={userNames()}>{usrName => {
+                    let pwRef!: HTMLInputElement;
+                    return (
+                    <form onSubmit={(e) => { e.preventDefault(); props.onLogin(usrName, pwRef.value); }}>
+                        <h1 style={{ margin: "0 0 0.5rem", "font-size": "1.5rem", "text-align": "center" }}>
+                            {usrName}
+                        </h1>
+                        <input ref={pwRef} type="password" placeholder="password" />
+                        <button type="submit">Log in</button>
+                    </form>
+                    )
+                }}
+                </For>
+                <form onSubmit={(e) => { e.preventDefault(); props.onLogin(usrRef.value, custPWRef.value); }}>
+                    <input ref={usrRef} placeholder="name" />
+                    <input ref={custPWRef} type="password" placeholder="password" />
+                    <button type="submit">Log in</button>
+                </form>
+            </div>
+        );
+    }
 
     return (
         <Show when={loggedIn() !== null} fallback={<p>Loading…</p>}>
             <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
-                <Game />
+                <Game userName={currUserName} />
             </Show>
         </Show>
     );
 }
 
-function LoginScreen(props: { onLogin: (name: string, pw: string) => void }) {
-    let nameRef!: HTMLInputElement, pwRef!: HTMLInputElement;
-    return (
-        <form onSubmit={(e) => { e.preventDefault(); props.onLogin(nameRef.value, pwRef.value); }}>
-            <h1 style={{ margin: "0 0 0.5rem", "font-size": "1.5rem", "text-align": "center" }}>
-                Log in
-            </h1>
-            <input ref={nameRef} placeholder="name" />
-            <input ref={pwRef} type="password" placeholder="password" />
-            <button type="submit">Log in</button>
-        </form>
-    );
-}
 
 export default App;

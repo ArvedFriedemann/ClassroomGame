@@ -11,7 +11,7 @@ import type { GameState, ClientMsg } from '../../shared/types';
 
 
 
-function Game() {
+function Game(props: {userName: () => string}) {
     // const [count, setCount] = createSignal(0)
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
@@ -27,10 +27,7 @@ function Game() {
                         <img src={viteLogo} class="vite" alt="Vite logo" />
                     </div>
                     <div>
-                        <h1>Get started</h1>
-                        <p>
-                            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-                        </p>
+                        <h1>Hallo {props.userName()}</h1>
                     </div>
                     <button
                         type="button"

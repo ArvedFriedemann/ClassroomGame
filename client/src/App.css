@@ -48,3 +48,10 @@ form button {
 form button:hover {
     background: #1f2937;
 }
+
+.flex-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: center;
+}

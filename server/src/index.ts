@@ -23,7 +23,8 @@ const MIME_TYPES: Record<string, string> = {
 
 const loginState = new LoginState();
 // demo user so you can test end-to-end
-encrypt('demo-pw').then(pw => loginState.addUser({ name: 'demo', pw }));
+encrypt('demo-pw').then(pw => loginState.addUser('demo', pw));
+encrypt('XKC3').then(pw => loginState.addUser('admin', pw));
 
 function parseCookies(header?: string): Record<string, string> {
     const out: Record<string, string> = {};
@@ -48,8 +49,7 @@ const httpServer = createServer(async (req, res) => {
 
     if (req.method === 'POST' && req.url === '/api/login') {
         const { name, pw } = await readJsonBody(req);
-        const id = loginState.findUserByName(name);
-        const token = id !== null ? await loginState.login(id, pw) : null;
+        const token = await loginState.login(name, pw);
         if (!token) { res.writeHead(401).end('invalid credentials'); return; }
         res.writeHead(200, {
             'Set-Cookie': `session=${token}; HttpOnly; Path=/; SameSite=Strict`,
@@ -60,9 +60,9 @@ const httpServer = createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && req.url === '/api/me') {
-        const id = loginState.getIdFromToken(parseCookies(req.headers.cookie).session ?? '');
+        const user = loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '');
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ loggedIn: id !== null }));
+        res.end(JSON.stringify({ userName: user, userNames: user === null ? loginState.UserNames().filter(name => name !== "admin") : []}));
         return;
     }
 
@@ -89,7 +89,7 @@ createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0, messages: {} }, 
         state.count++
     }
 },
-    (req) => loginState.getIdFromToken(parseCookies(req.headers.cookie).session ?? '')
+    (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 );
 
 // const wss = new WebSocketServer({ server: httpServer });
