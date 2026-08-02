@@ -1,13 +1,15 @@
 import { Vec2 } from "../Util/Vec2";
-import { BooleanEnvironment } from "./BooleanEnvironment";
+import { type BooleanEnvironment } from "./BooleanEnvironment";
+
+export type State2D<A> = { [x: number]: { [y: number]: A } } 
 
 export class ArrayState2D<A> implements BooleanEnvironment {
     public constructor(
         public defaultCell: A,
-        public state: { [x: number]: { [y: number]: A } } = {},
-        public solid: (a: A) => boolean,
+        public state: State2D<A> = {},
+        public solid: (a: A) => boolean = () => false,
         public neighbourhoodRadius: number = 1,
-        public transition: (curr: A, neighbour: (diff: Vec2) => A) => A
+        public transition: (curr: A, neighbour: (diff: Vec2) => A) => A = (curr) => curr 
     ) { }
 
     getCell(pos: Vec2): A {

@@ -1,8 +1,5 @@
 //import { createSignal } from 'solid-js'
-import { Index, Show } from "solid-js";
-import solidLogo from './assets/solid.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { Index, Show, type JSX } from "solid-js";
 import './Game.css'
 
 import { createSyncedStore } from './SyncedStore.ts';
@@ -11,7 +8,7 @@ import type { GameState, ClientMsg } from '../../shared/types';
 
 
 
-function Game(props: {userName: () => string}) {
+function Game(props: {userName: () => string}): JSX.Element {
     // const [count, setCount] = createSignal(0)
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
