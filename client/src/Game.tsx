@@ -19,7 +19,8 @@ function Game(props: { userName: () => string }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
     // const { state, send, connected } = createSyncedStore<GameState, ClientMsg>(wsUrl, { count: 0, messages: {} });
-    const { game, send, connected } = createSyncedStore<ClientMsg, State2D<boolean>>(wsUrl, new GameOfLife());
+    const dim = new Vec2(10,10)
+    const { game, send, connected } = createSyncedStore<ClientMsg, State2D<boolean>>(wsUrl, new GameOfLife(dim).state, (state) => new GameOfLife(dim, state));
 
     return (
         <>

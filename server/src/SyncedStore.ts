@@ -1,8 +1,8 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage, Server } from 'http';
-import { Game, Json } from '../../shared/GameClasses/Game.ts'
+import { Game } from '../../shared/GameClasses/Game.ts'
 
-export function createSyncedStore<MSGType extends Json, StateType extends Json>(
+export function createSyncedStore<MSGType, StateType>(
     server: Server,
     game: Game<MSGType, StateType>,
     authenticate: (req: IncomingMessage) => string | null,
@@ -18,11 +18,11 @@ export function createSyncedStore<MSGType extends Json, StateType extends Json>(
     });
     const connections = new Map<string, WebSocket>(); // userId -> live connection
 
-    const TICK_MS = 50; // 20Hz — tune per game feel; 30-50ms is usually plenty for a classroom game
+    const TICK_MS = 50;
     let dirty = false;
 
     const broadcast = () => {
-        const data = JSON.stringify({ type: 'full', state: game.getState() });
+        const data = JSON.stringify({ type: 'full', state: game.state });
         for (const c of wss.clients) {
             if (c.readyState !== WebSocket.OPEN) continue;
             // don't let a slow/stalled client's backlog grow unbounded
@@ -36,6 +36,12 @@ export function createSyncedStore<MSGType extends Json, StateType extends Json>(
         dirty = false;
         broadcast();
     }, TICK_MS);
+
+
+    const updateTimer = setInterval(() => {
+        game.update()
+        dirty = true
+    }, 1000);
 
     wss.on('connection', (ws, req) => {
         const userId = (req as any).userId as string;
