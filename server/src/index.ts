@@ -25,7 +25,8 @@ const MIME_TYPES: Record<string, string> = {
 
 const loginState = new LoginState();
 // demo user so you can test end-to-end
-encrypt('').then(pw => loginState.addUser('demo', pw));
+encrypt('').then(pw => loginState.addUser('demo1', pw));
+encrypt('').then(pw => loginState.addUser('demo2', pw));
 encrypt('XKC3').then(pw => loginState.addUser('admin', pw));
 
 function parseCookies(header?: string): Record<string, string> {
