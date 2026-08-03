@@ -1,8 +1,8 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage, Server } from 'http';
-import { Game } from '../../shared/GameClasses/Game.ts'
+import { Game, Json } from '../../shared/GameClasses/Game.ts'
 
-export function createSyncedStore<MSGType, StateType>(
+export function createSyncedStore<MSGType extends Json, StateType extends Json>(
     server: Server,
     game: Game<MSGType, StateType>,
     authenticate: (req: IncomingMessage) => string | null,
@@ -48,7 +48,7 @@ export function createSyncedStore<MSGType, StateType>(
         }
         connections.set(userId, ws);
 
-        ws.send(JSON.stringify({ type: 'full', state: game.getState() }));
+        ws.send(JSON.stringify({ type: 'full', state: game.state }));
         ws.on('message', (raw) => {
             game.receive(JSON.parse(raw.toString()) as MSGType);
             dirty = true;

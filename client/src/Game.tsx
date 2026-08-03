@@ -19,14 +19,14 @@ function Game(props: { userName: () => string }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
     // const { state, send, connected } = createSyncedStore<GameState, ClientMsg>(wsUrl, { count: 0, messages: {} });
-    const { game, send, connected } = createSyncedStore<ClientMsg, State2D<Boolean>>(wsUrl, new GameOfLife());
+    const { game, send, connected } = createSyncedStore<ClientMsg, State2D<boolean>>(wsUrl, new GameOfLife());
 
     return (
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                 <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                     <div onclick={() => send({ type: 'increment' })}>
-                        <RenderArrayState state={() => (game as GameOfLife).state} scale={32} min={new Vec2()} max={new Vec2(10, 10)} renderElem={b => {
+                        <RenderArrayState state={() => (game as GameOfLife).arrState} scale={32} min={new Vec2()} max={new Vec2(10, 10)} renderElem={b => {
                             if (b) { return <>1</> } else { return <>0</> }
                         }}
                         />
