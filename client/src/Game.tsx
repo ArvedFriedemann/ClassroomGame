@@ -26,7 +26,7 @@ function Game(props: { userName: () => string }): JSX.Element {
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                 <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                     <div onclick={() => send({ type: 'increment' })}>
-                        <RenderArrayState state={(game as GameOfLife).state} scale={32} min={new Vec2()} max={new Vec2(10, 10)} renderElem={b => {
+                        <RenderArrayState state={() => (game as GameOfLife).state} scale={32} min={new Vec2()} max={new Vec2(10, 10)} renderElem={b => {
                             if (b) { return <>1</> } else { return <>0</> }
                         }}
                         />
