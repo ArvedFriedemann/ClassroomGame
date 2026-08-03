@@ -3,6 +3,11 @@ import { type BooleanEnvironment } from "./BooleanEnvironment";
 
 export type State2D<A> = { [x: number]: { [y: number]: A } } 
 
+export function safeSetState<A>(state: State2D<A>, x: number, y: number, a: A) {
+    if(state[x] === undefined){ state[x] = {} }
+    state[x][y] = a
+}
+
 export class ArrayState2D<A> implements BooleanEnvironment {
     public constructor(
         public defaultCell: A,

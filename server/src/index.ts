@@ -8,6 +8,8 @@ import { encrypt } from './PWEncrypt';
 
 import { createSyncedStore } from './SyncedStore.ts';
 import type { GameState, ClientMsg } from '../../shared/types';
+import { GameOfLife } from '../../shared/Games/GameOfLife.ts'
+import { ArrayState2D } from '../../shared/GameClasses/ArrayState2D.ts';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -90,18 +92,24 @@ const httpServer = createServer(async (req, res) => {
 
 
 
-const synchedStore = createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0, messages: {} }, (msg, state) => {
-    if (msg.type === 'increment') {
-        state.messages[state.count] = "msg " + state.count
-        const ids = Object.keys(state.messages);
-        if (ids.length > 2) {
-            delete state.messages[Number(ids[0])];
-        }
-        state.count++
-    }
+// const synchedStore = createSyncedStore<GameState, ClientMsg>(httpServer, { count: 0, messages: {} }, (msg, state) => {
+//     if (msg.type === 'increment') {
+//         state.messages[state.count] = "msg " + state.count
+//         const ids = Object.keys(state.messages);
+//         if (ids.length > 2) {
+//             delete state.messages[Number(ids[0])];
+//         }
+//         state.count++
+//     }
+// },
+//     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
+// );
+
+const synchedStore = createSyncedStore<ArrayState2D<Boolean>, ClientMsg>(httpServer, GameOfLife() , (msg, state) => {
+    state.update()
 },
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
-);
+)
 
 // const wss = new WebSocketServer({ server: httpServer });
 
