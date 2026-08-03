@@ -1,18 +1,19 @@
-import { createStore, reconcile } from 'solid-js/store';
+import { createMutable, createStore, reconcile } from 'solid-js/store';
 import { createSignal } from 'solid-js'
+import type { Game } from '../../shared/GameClasses/Game';
 
-export function createSyncedStore<TState extends object, TMsg>(url: string, initial: TState) {
-    const [state, setState] = createStore<TState>(initial);
+export function createSyncedStore<MSGType, StateType>(url: string, game: Game<MSGType, StateType>) {
+    const gameMut = createMutable<Game<MSGType, StateType>>(game);
     const [connected, setConnected] = createSignal(true);
     const ws = new WebSocket(url);
 
     ws.addEventListener('message', (e) => {
         const msg = JSON.parse(e.data);
-        if (msg.type === 'full') setState(reconcile(msg.state));
+        if (msg.type === 'full') gameMut.setState(msg.state as StateType);
     });
 
     ws.addEventListener('close', () => setConnected(false));
 
-    const send = (msg: TMsg) => ws.send(JSON.stringify(msg));
-    return { state, send, connected };
+    const send = (msg: MSGType) => ws.send(JSON.stringify(msg));
+    return { game: gameMut , send, connected };
 }

@@ -6,7 +6,7 @@ import './Game.css'
 import { createSyncedStore } from './SyncedStore.ts';
 // import type { GameState, ClientMsg } from '../../shared/types';
 import type { ClientMsg } from '../../shared/types';
-import type { ArrayState2D } from "../../shared/GameClasses/ArrayState2D.ts";
+import { ArrayState2D, type State2D } from "../../shared/GameClasses/ArrayState2D.ts";
 import { GameOfLife } from '../../shared/Games/GameOfLife.ts'
 import { Vec2 } from "../../shared/Util/Vec2.ts";
 import { RenderArrayState } from "./GameRenders/ArrayStateRenderer.tsx";
@@ -19,14 +19,14 @@ function Game(props: { userName: () => string }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
     // const { state, send, connected } = createSyncedStore<GameState, ClientMsg>(wsUrl, { count: 0, messages: {} });
-    const { state, send, connected } = createSyncedStore<ArrayState2D<Boolean>, ClientMsg>(wsUrl, GameOfLife());
+    const { game, send, connected } = createSyncedStore<ClientMsg, State2D<Boolean>>(wsUrl, new GameOfLife());
 
     return (
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                 <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                     <div onclick={() => send({ type: 'increment' })}>
-                        <RenderArrayState state={state} scale={32} min={new Vec2()} max={new Vec2(10, 10)} renderElem={b => {
+                        <RenderArrayState state={(game as GameOfLife).state} scale={32} min={new Vec2()} max={new Vec2(10, 10)} renderElem={b => {
                             if (b) { return <>1</> } else { return <>0</> }
                         }}
                         />

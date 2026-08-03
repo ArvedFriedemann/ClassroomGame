@@ -106,9 +106,7 @@ const httpServer = createServer(async (req, res) => {
 //     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 // );
 
-const synchedStore = createSyncedStore<ArrayState2D<Boolean>, ClientMsg>(httpServer, GameOfLife() , (msg, state) => {
-    state.update()
-},
+const synchedStore = createSyncedStore<ClientMsg, ArrayState2D<Boolean>>(httpServer, new GameOfLife() ,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
 

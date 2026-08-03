@@ -17,17 +17,17 @@ export class ArrayState2D<A> implements BooleanEnvironment {
         public transition: (curr: A, neighbour: (diff: Vec2) => A) => A = (curr) => curr 
     ) { }
 
-    getCell(pos: Vec2): A {
+    public getCell(pos: Vec2): A {
         const p = pos.floor();
         const a = this.state[p.x]?.[p.y];
         return a !== undefined ? a : this.defaultCell;
     }
 
-    neighbour(pos: Vec2, diff: Vec2): A {
+    public neighbour(pos: Vec2, diff: Vec2): A {
         return this.getCell(pos.floor().add(diff));
     }
 
-    changeCell(pos: Vec2, update: (pre: A, neighbour: (diff: Vec2) => A) => A): void {
+    public changeCell(pos: Vec2, update: (pre: A, neighbour: (diff: Vec2) => A) => A): void {
         const p = pos.floor();
         const pre = this.getCell(p);
 
@@ -37,7 +37,7 @@ export class ArrayState2D<A> implements BooleanEnvironment {
         this.state[p.x][p.y] = next;
     }
 
-    canMove(from: Vec2, to: Vec2): Vec2 {
+    public canMove(from: Vec2, to: Vec2): Vec2 {
         let pos = from.floor();
         const end = to.floor();
 
@@ -96,11 +96,11 @@ export class ArrayState2D<A> implements BooleanEnvironment {
         return to;
     }
 
-    private isSolidAt(pos: Vec2): boolean {
+    public isSolidAt(pos: Vec2): boolean {
         return this.solid(this.getCell(pos));
     }
 
-    update(): void {
+    public update(): void {
         const r = this.neighbourhoodRadius;
         const candidates = new Map<string, Vec2>();
         for (const xKey in this.state) {

@@ -1,10 +1,10 @@
 import { WebSocketServer, WebSocket } from 'ws';
-import type { IncomingMessage } from 'http';
+import type { IncomingMessage, Server } from 'http';
+import { Game } from '../../shared/GameClasses/Game.ts'
 
-export function createSyncedStore<TState extends object, TMsg extends { type: string }>(
+export function createSyncedStore<MSGType, StateType>(
     server: Server,
-    initial: TState,
-    reduce: (msg: TMsg, state: TState) => void,
+    game: Game<MSGType, StateType>,
     authenticate: (req: IncomingMessage) => string | null,
 ) {
     const wss = new WebSocketServer({
@@ -16,13 +16,26 @@ export function createSyncedStore<TState extends object, TMsg extends { type: st
             callback(true);
         },
     });
-    const state = initial;
     const connections = new Map<string, WebSocket>(); // userId -> live connection
 
+    const TICK_MS = 50; // 20Hz — tune per game feel; 30-50ms is usually plenty for a classroom game
+    let dirty = false;
+
     const broadcast = () => {
-        const data = JSON.stringify({ type: 'full', state });
-        for (const c of wss.clients) if (c.readyState === WebSocket.OPEN) c.send(data);
+        const data = JSON.stringify({ type: 'full', state: game.getState() });
+        for (const c of wss.clients) {
+            if (c.readyState !== WebSocket.OPEN) continue;
+            // don't let a slow/stalled client's backlog grow unbounded
+            if (c.bufferedAmount > 1_000_000) continue; // ~1MB, tune as needed
+            c.send(data);
+        }
     };
+
+    const tickTimer = setInterval(() => {
+        if (!dirty) return;
+        dirty = false;
+        broadcast();
+    }, TICK_MS);
 
     wss.on('connection', (ws, req) => {
         const userId = (req as any).userId as string;
@@ -35,10 +48,10 @@ export function createSyncedStore<TState extends object, TMsg extends { type: st
         }
         connections.set(userId, ws);
 
-        ws.send(JSON.stringify({ type: 'full', state }));
+        ws.send(JSON.stringify({ type: 'full', state: game.getState() }));
         ws.on('message', (raw) => {
-            reduce(JSON.parse(raw.toString()) as TMsg, state);
-            broadcast();
+            game.receive(JSON.parse(raw.toString()) as MSGType);
+            dirty = true;
         });
         ws.on('close', () => {
             if (connections.get(userId) === ws) connections.delete(userId);
@@ -53,5 +66,5 @@ export function createSyncedStore<TState extends object, TMsg extends { type: st
         connections.delete(userId);
     };
 
-    return { state, disconnectUser };
+    return { disconnectUser };
 }
