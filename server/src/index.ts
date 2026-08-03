@@ -9,7 +9,8 @@ import { encrypt } from './PWEncrypt';
 import { createSyncedStore } from './SyncedStore.ts';
 import type { GameState, ClientMsg } from '../../shared/types';
 import { GameOfLife } from '../../shared/Games/GameOfLife.ts'
-import { ArrayState2D } from '../../shared/GameClasses/ArrayState2D.ts';
+import { ArrayState2D, State2D } from '../../shared/GameClasses/ArrayState2D.ts';
+import { GameProd } from '../../shared/GameClasses/Game.ts';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -106,7 +107,11 @@ const httpServer = createServer(async (req, res) => {
 //     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 // );
 
-const synchedStore = createSyncedStore<ClientMsg, ArrayState2D<Boolean>>(httpServer, new GameOfLife() ,
+type Gametype = {
+    automaton: { msg: {}, state: State2D<boolean>}
+}
+
+const synchedStore = createSyncedStore(httpServer, new GameProd<Gametype>({ automaton: new GameOfLife() }, { automaton: randomInitState() }) ,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
 
@@ -130,3 +135,7 @@ const synchedStore = createSyncedStore<ClientMsg, ArrayState2D<Boolean>>(httpSer
 httpServer.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
+
+function randomInitState(): State2D<boolean> {
+    throw new Error('Function not implemented.');
+}
