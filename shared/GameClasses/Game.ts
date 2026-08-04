@@ -1,11 +1,12 @@
-export type GameState<Msg> = {
+export type GameState<Msg, State> = {
     update(): void
     receive(msg: Msg): void
+    getState(): State
 }
 
 export type Game<Msg, State, Own> = {
     initial: () => Own
-    create: (state: State) => GameState<Msg>
+    create: (state: State) => GameState<Msg, State>
 }
 
 export type ClosedGame<Msg, State> = Game<Msg, State, State>
@@ -18,7 +19,7 @@ export type Games<S extends Sig> = { [K in keyof S]: S[K] extends ContextState ?
 export type States<S extends Sig> = { [K in keyof S]: S[K] extends ContextState ? S[K]["own"] : S[K]["state"] };
 export type Msgs<S extends Sig, P extends keyof S = keyof S> =
     { [K in P]: { type: K; content: S[K]["msg"] } }[P];
-export type GameStates<S extends Sig> = { [K in keyof S]: GameState<S[K]["msg"]> };
+export type GameStates<S extends Sig> = { [K in keyof S]: GameState<S[K]["msg"], S[K] extends ContextState ? S[K]["own"] : S[K]["state"]> };
 export type Wiring<S extends Sig> = { [K in keyof S as S[K] extends ContextState ? K : never]: (state: States<S>) => S[K]["state"] }
 type Wire<S extends Sig, K extends keyof S> = (state: States<S>) => S[K]["state"];
 type Wires<S extends Sig> = { [K in keyof S]: Wire<S, K> };
@@ -43,7 +44,8 @@ export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): Clo
             for (const g in games) { gameStates[g] = games[g].create(wires[g](state)) }
             return {
                 update: () => { for (const s in gameStates) { gameStates[s].update } },
-                receive: (msg: Msgs<S>) => { gameStates[msg.type].receive(msg.content) }
+                receive: (msg: Msgs<S>) => { gameStates[msg.type].receive(msg.content) },
+                getState: () => { return gameStates }
             }
         }
     }

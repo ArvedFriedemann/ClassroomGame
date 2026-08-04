@@ -60,5 +60,5 @@ export const parse = (s: string): Vec2 => {
 
 export const addTo = (u: Vec2) => (v: Vec2): Vec2 => add(u, v)
 export const subFrom = (u: Vec2) => (v: Vec2): Vec2 => sub(v, u)
-export const scaleBy = (s: number) => (v: Vec2): Vec2 => scale(s, v)
+export const scaleBy = (s: number) => (v: Vec2): Vec2 => scale(v, s)
 export const eqTo = (u: Vec2) => (v: Vec2): boolean => equals(u, v)

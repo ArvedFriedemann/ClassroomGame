@@ -6,11 +6,10 @@ import './Game.css'
 import { createSyncedStore } from './SyncedStore.ts';
 // import type { GameState, ClientMsg } from '../../shared/types';
 import type { ClientMsg } from '../../shared/types';
-import { ArrayState2D, type State2D } from "../../shared/GameClasses/ArrayState2D.ts";
-import { GameOfLife, GameOfLifeArrayState2D, GameOfLifeSpec } from '../../shared/Games/GameOfLife.ts'
-import { Vec2 } from "../../shared/Util/Vec2.ts";
+import { type State2D } from "../../shared/GameClasses/ArrayState2D.ts";
+import { GameOfLife, GameOfLifeArrayState2D } from '../../shared/Games/GameOfLife.ts'
 import { RenderArrayState } from "./GameRenders/ArrayStateRenderer.tsx";
-import { GameSpecProd } from "../../shared/GameClasses/Game.ts";
+import { GameProd } from "../../shared/GameClasses/Game.ts";
 
 
 
@@ -23,13 +22,13 @@ function Game(props: { userName: () => string }): JSX.Element {
     type Gametype = {
         automaton: { msg: {}, state: State2D<boolean> }
     }
-    const { game, send, connected } = createSyncedStore(wsUrl, GameSpecProd<Gametype>({ automaton: GameOfLifeSpec }));
+    const { state, send, connected } = createSyncedStore(wsUrl, GameProd<Gametype>({ automaton: GameOfLife() }, {}));
 
     return (
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                     <div onclick={() => send({type: "automaton", content: {}})}>
-                        <RenderArrayState state={ () => GameOfLifeArrayState2D(game.state.automaton) } scale={32} min={() => game.state.automaton.boundMin} max={() => game.state.automaton.boundMax} renderElem={b => {
+                        <RenderArrayState state={ () => GameOfLifeArrayState2D()(state.getState()) } scale={32} min={() => {return { x: 0, y: 0 }}} max={() => {return { x: 10, y: 10 }}} renderElem={b => {
                             if (b) { return <>1</> } else { return <>0</> }
                         }}
                         />

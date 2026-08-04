@@ -1,5 +1,5 @@
-import { add, equals, floor, inBounds, scale, sign, sub, Vec2 } from "../Util/Vec2";
-import { BooleanEnvironment } from "./BooleanEnvironment";
+import { add, equals, floor, inBounds, scale, sign, sub, type Vec2 } from "../Util/Vec2";
+import { type BooleanEnvironment } from "./BooleanEnvironment";
 
 export type State2D<A> = { [x: number]: { [y: number]: A } }
 

@@ -1,6 +1,6 @@
 import { createMemo, For, type JSX } from "solid-js";
-import { Vec2 } from "../../../shared/Util/Vec2";
-import { ArrayState2D } from "../../../shared/GameClasses/ArrayState2D";
+import { type Vec2 } from "../../../shared/Util/Vec2";
+import { type ArrayState2D } from "../../../shared/GameClasses/ArrayState2D";
 
 export function RenderArrayState<A>(props: { state: () => ArrayState2D<A>, scale: number, min: () => Vec2, max: () => Vec2, renderElem: (a: A) => JSX.Element }): JSX.Element {
     const cols = () => props.max().x - props.min().x + 1;
@@ -12,7 +12,7 @@ export function RenderArrayState<A>(props: { state: () => ArrayState2D<A>, scale
         const list: { key: string; pos: Vec2; value: A }[] = [];
         for (let y = props.min().y; y <= props.max().y; y++) {
             for (let x = props.min().x; x <= props.max().x; x++) {
-                const pos = new Vec2(x, y);
+                const pos = { x, y };
                 list.push({ key: `${x},${y}`, pos, value: props.state().getCell(pos) });
             }
         }
