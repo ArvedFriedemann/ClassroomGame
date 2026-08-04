@@ -8,9 +8,9 @@ import { encrypt } from './PWEncrypt';
 
 import { createSyncedStore } from './SyncedStore.ts';
 import type { GameState, ClientMsg } from '../../shared/types';
-import { GameOfLife } from '../../shared/Games/GameOfLife.ts'
+import { GameOfLife, GameOfLifeSpec } from '../../shared/Games/GameOfLife.ts'
 import { ArrayState2D, State2D } from '../../shared/GameClasses/ArrayState2D.ts';
-import { GameProd } from '../../shared/GameClasses/Game.ts';
+import { GameProd, GameSpecProd } from '../../shared/GameClasses/Game.ts';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -111,7 +111,7 @@ type Gametype = {
     automaton: { msg: {}, state: State2D<boolean>}
 }
 
-const synchedStore = createSyncedStore(httpServer, new GameProd<Gametype>({ automaton: new GameOfLife() }, { automaton: randomInitState() }) ,
+const synchedStore = createSyncedStore(httpServer, GameSpecProd<Gametype>({ automaton: GameOfLifeSpec}) ,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
 

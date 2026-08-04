@@ -1,10 +1,10 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage, Server } from 'http';
-import { Game } from '../../shared/GameClasses/Game.ts'
+import { Game, GameSpec } from '../../shared/GameClasses/Game.ts'
 
 export function createSyncedStore<MSGType, StateType>(
     server: Server,
-    game: Game<MSGType, StateType>,
+    gameSpec: GameSpec<MSGType, StateType>,
     authenticate: (req: IncomingMessage) => string | null,
 ) {
     const wss = new WebSocketServer({
@@ -17,6 +17,8 @@ export function createSyncedStore<MSGType, StateType>(
         },
     });
     const connections = new Map<string, WebSocket>(); // userId -> live connection
+
+    const game = gameSpec.create(gameSpec.initial())
 
     const TICK_MS = 50;
     let dirty = false;

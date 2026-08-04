@@ -1,11 +1,11 @@
 import { createMutable, createStore, modifyMutable, reconcile } from 'solid-js/store';
 import { createSignal } from 'solid-js'
-import type { Game } from '../../shared/GameClasses/Game';
+import type { Game, GameSpec } from '../../shared/GameClasses/Game';
 
-export function createSyncedStore<MSGType, StateType>(url: string, init: StateType, gameConstr: (state: StateType) => Game<MSGType, StateType>) {
+export function createSyncedStore<MSGType, StateType>(url: string, gameSpec: GameSpec<MSGType, StateType>) {
     // const game = createMutable<Game<MSGType, StateType>>(game);
-    const state = createMutable(init as any) as StateType;
-    const game = gameConstr(state)
+    const state = createMutable(gameSpec.initial() as any) as StateType;
+    const game = gameSpec.create(state)
     const [connected, setConnected] = createSignal(true);
     const ws = new WebSocket(url);
 
