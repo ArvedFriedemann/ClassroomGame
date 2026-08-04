@@ -36,16 +36,16 @@ export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): Clo
     return {
         initial: () => {
             const init = {} as States<S>
-            for (const g in games) { init[g] = games[g].initial }
+            for (const g in games) { init[g] = games[g].initial() }
             return init
         },
         create: (state: States<S>) => {
             const gameStates = {} as GameStates<S>
             for (const g in games) { gameStates[g] = games[g].create(wires[g](state)) }
             return {
-                update: () => { for (const s in gameStates) { gameStates[s].update } },
+                update: () => { for (const s in gameStates) { gameStates[s].update() } },
                 receive: (msg: Msgs<S>) => { gameStates[msg.type].receive(msg.content) },
-                getState: () => { return gameStates }
+                getState: () => { return state }
             }
         }
     }

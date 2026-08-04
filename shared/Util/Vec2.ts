@@ -48,7 +48,7 @@ export const inBounds = (min: Vec2, max: Vec2) =>
 
 // --- rendering ------------------------------------------------------------
 
-export const show = fold((x, y) => `${x},${y}`)
+export const vecToString = fold((x, y) => `${x},${y}`)
 
 export const parse = (s: string): Vec2 => {
     const [x, y] = s.split(',').map(Number)

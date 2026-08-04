@@ -1,4 +1,4 @@
-import { add, equals, floor, inBounds, scale, sign, sub, type Vec2 } from "../Util/Vec2";
+import { add, equals, floor, inBounds, scale, sign, sub, vecToString, type Vec2 } from "../Util/Vec2";
 import { type BooleanEnvironment } from "./BooleanEnvironment";
 
 export type State2D<A> = { [x: number]: { [y: number]: A } }
@@ -138,7 +138,7 @@ export function ArrayStateFromConfig<A>({
                         for (let dx = -r; dx <= r; dx++) {
                             for (let dy = -r; dy <= r; dy++) {
                                 const p = add(base, { x: dx, y: dy });
-                                candidates.set(p.toString(), p);
+                                candidates.set(vecToString(p), p);
                             }
                         }
                     }

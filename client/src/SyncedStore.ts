@@ -2,7 +2,7 @@ import { createMutable, createStore, modifyMutable, reconcile } from 'solid-js/s
 import { createSignal } from 'solid-js'
 import type { ClosedGame, GameState } from '../../shared/GameClasses/Game';
 
-export function createSyncedStore<Msg, State>(url: string, gameSpec: ClosedGame<Msg, State>): { state: GameState<Msg, State>; send: (msg: Msg) => void; connected: () => boolean }  {
+export function createSyncedStore<Msg, State>(url: string, gameSpec: ClosedGame<Msg, State>): { state: State; send: (msg: Msg) => void; connected: () => boolean }  {
     // const game = createMutable<Game<Msg, State>>(game);
     const state = createMutable(gameSpec.initial() as any) as State;
     const gameState = gameSpec.create(state)
@@ -17,5 +17,5 @@ export function createSyncedStore<Msg, State>(url: string, gameSpec: ClosedGame<
     ws.addEventListener('close', () => setConnected(false));
 
     const send = (msg: Msg) => ws.send(JSON.stringify(msg));
-    return { state: gameState , send, connected };
+    return { state , send, connected };
 }

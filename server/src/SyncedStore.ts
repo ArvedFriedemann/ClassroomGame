@@ -1,10 +1,10 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage, Server } from 'http';
-import { Game, GameSpec } from '../../shared/GameClasses/Game.ts'
+import { ClosedGame } from '../../shared/GameClasses/Game.ts'
 
 export function createSyncedStore<MSGType, StateType>(
     server: Server,
-    gameSpec: GameSpec<MSGType, StateType>,
+    gameSpec: ClosedGame<MSGType, StateType>,
     authenticate: (req: IncomingMessage) => string | null,
 ) {
     const wss = new WebSocketServer({
@@ -18,13 +18,14 @@ export function createSyncedStore<MSGType, StateType>(
     });
     const connections = new Map<string, WebSocket>(); // userId -> live connection
 
-    const game = gameSpec.create(gameSpec.initial())
+    const state = gameSpec.initial()
+    const game = gameSpec.create(state)
 
     const TICK_MS = 50;
     let dirty = false;
 
     const broadcast = () => {
-        const data = JSON.stringify({ type: 'full', state: game.state });
+        const data = JSON.stringify({ type: 'full', state });
         for (const c of wss.clients) {
             if (c.readyState !== WebSocket.OPEN) continue;
             // don't let a slow/stalled client's backlog grow unbounded
@@ -56,7 +57,7 @@ export function createSyncedStore<MSGType, StateType>(
         }
         connections.set(userId, ws);
 
-        ws.send(JSON.stringify({ type: 'full', state: game.state }));
+        ws.send(JSON.stringify({ type: 'full', state: game.getState() }));
         ws.on('message', (raw) => {
             game.receive(JSON.parse(raw.toString()) as MSGType);
             dirty = true;
