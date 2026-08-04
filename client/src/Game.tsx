@@ -29,7 +29,7 @@ function Game(props: { userName: () => string }): JSX.Element {
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                     <div onclick={() => send({type: "automaton", content: {}})}>
-                        <RenderArrayState state={ () => GameOfLifeArrayState2D(game.state.automaton) } scale={32} min={new Vec2()} max={new Vec2(10, 10)} renderElem={b => {
+                        <RenderArrayState state={ () => GameOfLifeArrayState2D(game.state.automaton) } scale={32} min={() => game.state.automaton.boundMin} max={() => game.state.automaton.boundMax} renderElem={b => {
                             if (b) { return <>1</> } else { return <>0</> }
                         }}
                         />

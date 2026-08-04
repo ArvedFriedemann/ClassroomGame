@@ -1,9 +1,9 @@
 export class Vec2 {
     public constructor(
-        public readonly x: number = 0, 
-        public readonly y: number = 0){}
+        public readonly x: number = 0,
+        public readonly y: number = 0) { }
 
-    public add(v: Vec2): Vec2{
+    public add(v: Vec2): Vec2 {
         return new Vec2(this.x + v.x, this.y + v.y)
     }
 
@@ -11,11 +11,11 @@ export class Vec2 {
         return new Vec2(this.x - v.x, this.y - v.y)
     }
 
-    public scale(s: number): Vec2{
+    public scale(s: number): Vec2 {
         return new Vec2(this.x * s, this.y * s)
     }
 
-    public floor(): Vec2{
+    public floor(): Vec2 {
         return new Vec2(Math.floor(this.x), Math.floor(this.y))
     }
 
@@ -29,5 +29,10 @@ export class Vec2 {
 
     public toString(): string {
         return `${this.x},${this.y}`
+    }
+
+    public inBounds(min: Vec2, max: Vec2): boolean {
+        return this.x >= min.x && this.x <= max.x
+            && this.y >= min.y && this.y <= max.y
     }
 }

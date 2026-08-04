@@ -1,40 +1,46 @@
 import { Vec2 } from "../Util/Vec2";
 import { type BooleanEnvironment } from "./BooleanEnvironment";
 
-export type State2D<A> = { [x: number]: { [y: number]: A } } 
+export type State2D<A> = { field: { [x: number]: { [y: number]: A } }, boundMin: Vec2, boundMax: Vec2 }
 
 export function safeSetState<A>(state: State2D<A>, x: number, y: number, a: A) {
-    if(state[x] === undefined){ state[x] = {} }
-    state[x][y] = a
+    if (state.field[x] === undefined) { state.field[x] = {} }
+    state.field[x][y] = a
 }
 
 export class ArrayState2D<A> implements BooleanEnvironment {
     public constructor(
         public defaultCell: A,
-        public state: State2D<A> = {},
+        public state: State2D<A> = { field: {}, boundMin: new Vec2(0, 0), boundMax: new Vec2(10, 10) },
         public solid: (a: A) => boolean = () => false,
         public neighbourhoodRadius: number = 1,
-        public transition: (curr: A, neighbour: (diff: Vec2) => A) => A = (curr) => curr 
+        public transition: (curr: A, neighbour: (diff: Vec2) => A) => A = (curr) => curr
     ) { }
 
+    public inBounds(pos: Vec2): boolean {
+        return pos.inBounds(this.state.boundMin, this.state.boundMax)
+    }
+
     public getCell(pos: Vec2): A {
+        if (!this.inBounds(pos)) { return this.defaultCell }
         const p = pos.floor();
-        const a = this.state[p.x]?.[p.y];
+        const a = this.state.field[p.x]?.[p.y];
         return a !== undefined ? a : this.defaultCell;
     }
 
     public neighbour(pos: Vec2, diff: Vec2): A {
-        return this.getCell(pos.floor().add(diff));
+        return this.getCell(pos.add(diff).floor());
     }
 
     public changeCell(pos: Vec2, update: (pre: A, neighbour: (diff: Vec2) => A) => A): void {
+        if (!this.inBounds(pos)) { return }
         const p = pos.floor();
         const pre = this.getCell(p);
 
         const next = update(pre, (diff: Vec2) => this.neighbour(p, diff));
 
-        if (this.state[p.x] === undefined) this.state[p.x] = {};
-        this.state[p.x][p.y] = next;
+        if (this.state.field[p.x] === undefined) this.state.field[p.x] = {};
+        this.state.field[p.x][p.y] = next;
     }
 
     public canMove(from: Vec2, to: Vec2): Vec2 {
@@ -103,9 +109,9 @@ export class ArrayState2D<A> implements BooleanEnvironment {
     public update(): void {
         const r = this.neighbourhoodRadius;
         const candidates = new Map<string, Vec2>();
-        for (const xKey in this.state) {
+        for (const xKey in this.state.field) {
             const x = Number(xKey);
-            for (const yKey in this.state[x]) {
+            for (const yKey in this.state.field[x]) {
                 const base = new Vec2(x, Number(yKey));
                 for (let dx = -r; dx <= r; dx++) {
                     for (let dy = -r; dy <= r; dy++) {
@@ -124,8 +130,8 @@ export class ArrayState2D<A> implements BooleanEnvironment {
         }
 
         for (const { pos, value } of nextValues) {
-            if (this.state[pos.x] === undefined) this.state[pos.x] = {};
-            this.state[pos.x][pos.y] = value;
+            if (this.state.field[pos.x] === undefined) this.state.field[pos.x] = {};
+            this.state.field[pos.x][pos.y] = value;
         }
     }
 }

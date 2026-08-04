@@ -6,7 +6,7 @@ import { Vec2 } from "../Util/Vec2"
 export type GameOfLifeMessage = {}
 
 function randomInitState(dim = new Vec2(10, 10)): State2D<boolean> {
-    let initState: State2D<boolean> = {}
+    let initState: State2D<boolean> = { field: {}, boundMin: new Vec2(), boundMax: dim.sub(new Vec2(1,1))}
     for (let x = 0; x < dim.x; x++) {
         for (let y = 0; y < dim.y; y++) {
             safeSetState(initState, x, y, Math.random() > 0.5)
