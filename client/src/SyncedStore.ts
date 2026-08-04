@@ -15,7 +15,15 @@ export function createSyncedStore<Msg, State>(url: string, gameSpec: ClosedGame<
     });
 
     ws.addEventListener('close', () => setConnected(false));
+    ws.addEventListener('error', () => setConnected(false));
 
-    const send = (msg: Msg) => ws.send(JSON.stringify(msg));
+    // Anything sent before the handshake finishes is held until 'open'.
+    // Listeners fire in registration order, so the queue stays ordered.
+    const send = (msg: Msg) => {
+        const data = JSON.stringify(msg);
+        if (ws.readyState === WebSocket.OPEN) ws.send(data);
+        else ws.addEventListener('open', () => ws.send(data), { once: true });
+    };
+
     return { state , send, connected };
 }

@@ -128,7 +128,7 @@ export function ArrayStateFromConfig<A>({
                 return solid(this.getCell(pos));
             },
 
-            update(): void {
+            update(time: number = 1): void {
                 const r = neighbourhoodRadius;
                 const candidates = new Map<string, Vec2>();
                 for (const xKey in state) {

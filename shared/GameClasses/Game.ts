@@ -1,5 +1,5 @@
 export type GameState<Msg, State> = {
-    update(): void
+    update(time: number): void
     receive(msg: Msg): void
     getState(): State
 }
@@ -43,7 +43,7 @@ export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): Clo
             const gameStates = {} as GameStates<S>
             for (const g in games) { gameStates[g] = games[g].create(wires[g](state)) }
             return {
-                update: () => { for (const s in gameStates) { gameStates[s].update() } },
+                update: (time) => { for (const s in gameStates) { gameStates[s].update(time) } },
                 receive: (msg: Msgs<S>) => { gameStates[msg.type].receive(msg.content) },
                 getState: () => { return state }
             }
