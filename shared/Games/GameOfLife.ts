@@ -1,5 +1,5 @@
 import { ArrayState2D, safeSetState, type State2D } from "../GameClasses/ArrayState2D"
-import { Game, type GameSpec } from "../GameClasses/Game"
+import { Game } from "../GameClasses/Game"
 import { Vec2 } from "../Util/Vec2"
 
 
