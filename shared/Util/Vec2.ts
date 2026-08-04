@@ -35,6 +35,8 @@ export const negate = (v: Vec2): Vec2 => scale(v, -1)
 export const floor = map(Math.floor)
 export const round = map(Math.round)
 export const sign = map(Math.sign)
+export const length = fold((x, y) => Math.sqrt(x*x+y*y))
+export const normalise = (v: Vec2) => scale(v,1/length(v))
 
 // --- predicates -----------------------------------------------------------
 
