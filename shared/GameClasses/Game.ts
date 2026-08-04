@@ -1,46 +1,50 @@
-export abstract class Game<MSGType, StateType> {
-    public constructor(public readonly state: StateType){}
-    public abstract update(): void
-    public abstract receive(msg: MSGType): void
+export type GameState<Msg> = {
+    update(): void
+    receive(msg: Msg): void
 }
 
-export type Sig = { [id: string]: { msg: unknown; state: unknown }};
+export type Game<Msg, State, Own> = {
+    initial: () => Own
+    create: (state: State) => GameState<Msg>
+}
 
-export type Games <S extends Sig> = { [K in keyof S]: Game<S[K]["msg"], S[K]["state"]> };
-export type States<S extends Sig> = { [K in keyof S]: S[K]["state"] };
-export type Msgs  <S extends Sig, P extends keyof S = keyof S> =
+export type ClosedGame<Msg, State> = Game<Msg, State, State>
+
+export type SimpleState = { msg: unknown; state: unknown }
+export type ContextState = SimpleState & { own: unknown }
+export type Sig = { [id: string]: SimpleState | ContextState };
+
+export type Games<S extends Sig> = { [K in keyof S]: S[K] extends ContextState ? Game<S[K]["msg"], S[K]["state"], S[K]["own"]> : ClosedGame<S[K]["msg"], S[K]["state"]> };
+export type States<S extends Sig> = { [K in keyof S]: S[K] extends ContextState ? S[K]["own"] : S[K]["state"] };
+export type Msgs<S extends Sig, P extends keyof S = keyof S> =
     { [K in P]: { type: K; content: S[K]["msg"] } }[P];
+export type GameStates<S extends Sig> = { [K in keyof S]: GameState<S[K]["msg"]> };
+export type Wiring<S extends Sig> = { [K in keyof S as S[K] extends ContextState ? K : never]: (state: States<S>) => S[K]["state"] }
+type Wire<S extends Sig, K extends keyof S> = (state: States<S>) => S[K]["state"];
+type Wires<S extends Sig> = { [K in keyof S]: Wire<S, K> };
 
-export class GameProd<S extends Sig> extends Game<Msgs<S>, States<S>> {
-    public constructor(public readonly games: Games<S>, states: States<S>) { super(states) }
+const identityWires = <S extends Sig>(games: Games<S>): Wires<S> => {
+    const id = {} as Wires<S>;
+    for (const g in games) id[g] = (s: States<S>) => s[g] as S[typeof g]["state"];
+    return id;
+};
 
-    public update(): void {
-        for (const k in this.games) this.games[k].update();
-    }
 
-    public receive<K extends keyof S>(msg: Msgs<S, K>): void {
-        this.games[msg.type].receive(msg.content);
-    }
-}
-
-export type GameSpec<MSGType, StateType> = {
-    initial: () => StateType
-    create: (state: StateType) => Game<MSGType, StateType>
-}
-
-export type GameSpecs<S extends Sig> = { [K in keyof S]: GameSpec<S[K]["msg"], S[K]["state"]> };
-
-export function GameSpecProd<S extends Sig>(specs: GameSpecs<S>): GameSpec<Msgs<S>, States<S>> {
+export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): ClosedGame<Msgs<S>, States<S>> {
+    const wires: Wires<S> = Object.assign(identityWires(games), wiring)
     return {
         initial: () => {
-            const st = {} as States<S>;
-            for (const k in specs) st[k] = specs[k].initial();
-            return st;
+            const init = {} as States<S>
+            for (const g in games) { init[g] = games[g].initial }
+            return init
         },
-        create: (state) => {
-            const games = {} as Games<S>;
-            for (const k in specs) games[k] = specs[k].create(state[k]);
-            return new GameProd<S>(games, state);
-        },
-    };
+        create: (state: States<S>) => {
+            const gameStates = {} as GameStates<S>
+            for (const g in games) { gameStates[g] = games[g].create(wires[g](state)) }
+            return {
+                update: () => { for (const s in gameStates) { gameStates[s].update } },
+                receive: (msg: Msgs<S>) => { gameStates[msg.type].receive(msg.content) }
+            }
+        }
+    }
 }
