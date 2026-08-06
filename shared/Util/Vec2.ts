@@ -37,6 +37,8 @@ export const round = map(Math.round)
 export const sign = map(Math.sign)
 export const length = fold((x, y) => Math.sqrt(x*x+y*y))
 export const normalise = (v: Vec2) => scale(v,1/length(v))
+export const distance = (v1: Vec2, v2: Vec2) => length(sub(v2,v1))
+export const lerp = (a: Vec2, b: Vec2, t: number) => scale(add(a, sub(b, a)), t)
 
 // --- predicates -----------------------------------------------------------
 

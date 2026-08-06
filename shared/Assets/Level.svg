@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="210mm"
+   height="297mm"
+   viewBox="0 0 210 297"
+   version="1.1"
+   id="svg5"
+   inkscape:version="1.2.2 (b0a8486541, 2022-12-01)"
+   sodipodi:docname="Level.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <sodipodi:namedview
+     id="namedview7"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:document-units="mm"
+     showgrid="false"
+     inkscape:zoom="1.6819304"
+     inkscape:cx="306.19578"
+     inkscape:cy="266.3606"
+     inkscape:window-width="2560"
+     inkscape:window-height="1531"
+     inkscape:window-x="0"
+     inkscape:window-y="0"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg5" />
+  <defs
+     id="defs2" />
+  <g
+     inkscape:label="BG"
+     inkscape:groupmode="layer"
+     id="layer1">
+    <path
+       style="fill:#808080;fill-opacity:1;stroke:#000000;stroke-width:1.59933;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dashoffset:3.56939"
+       d="M 10.533781,45.430048 47.493597,13.571186 H 157.31866 l 32.9236,32.9236 V 89.00082 L 158.9336,120.30948 H 47.493597 L 10.533781,93.156826 Z"
+       id="path283-6"
+       sodipodi:nodetypes="ccccccccc" />
+    <path
+       style="fill:#a2a2a2;stroke:#000000;stroke-width:1.32292;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dashoffset:3.56939;fill-opacity:1"
+       d="M 26.063305,48.175978 56.63535,21.823288 h 90.84398 l 27.23341,27.233409 V 84.216406 L 148.81516,110.11399 H 56.63535 L 26.063305,87.654129 Z"
+       id="path283"
+       sodipodi:nodetypes="ccccccccc" />
+  </g>
+  <g
+     inkscape:groupmode="layer"
+     id="layer2"
+     inkscape:label="Walls" />
+  <path
+     style="fill:#ff00d8;fill-opacity:0.15761758;stroke:#000000;stroke-width:1.32292;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dashoffset:3.56939"
+     d="M 26.063305,48.175978 56.63535,21.823288 h 90.84398 l 27.23341,27.233409 V 84.216406 L 148.81516,110.11399 H 56.63535 L 26.063305,87.654129 Z"
+     id="path283-7"
+     sodipodi:nodetypes="ccccccccc" />
+</svg>
