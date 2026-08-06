@@ -21,7 +21,7 @@ export function MovingPlayerGame(): Game<MovingPlayerMsg, MovingPlayerState, Mul
                 update(time: number = 1) {
                     for (const p in state.players) {
                         const currPos = state.players[p].pos
-                        const newPos = add(currPos, scale(state.players[p].velocity, time))
+                        const newPos = add(currPos, scale(state.players[p].velocity, time/1000))
                         const target = state.environment.canMove(currPos, newPos)
                         state.players[p].pos = target
                         // if(!target.equals(newPos)){ this.stopPlayer(p) } // might be done by just releasing the walking button

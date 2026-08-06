@@ -20,6 +20,7 @@ export function GameOfLifeArrayState2D(dim = { x: 10, y: 10 }): (state: State2D<
         defaultCell: false,
         boundMin: { x: 0, y: 0 },
         boundMax: dim,
+        timeBetweenUpdates: 1000,
         solid: () => false,
         neighbourhoodRadius: 1,
         transition: (curr, neighbour) => {

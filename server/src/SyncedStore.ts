@@ -36,15 +36,10 @@ export function createSyncedStore<MSGType, StateType>(
 
     const tickTimer = setInterval(() => {
         if (!dirty) return;
+        game.update(TICK_MS)
         dirty = false;
         broadcast();
     }, TICK_MS);
-
-
-    const updateTimer = setInterval(() => {
-        game.update()
-        dirty = true
-    }, 1000);
 
     wss.on('connection', (ws, req) => {
         const userId = (req as any).userId as string;

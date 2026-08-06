@@ -10,19 +10,20 @@ export function safeSetState<A>(state: State2D<A>, x: number, y: number, a: A) {
 
 
 export interface ArrayState2D<A> extends BooleanEnvironment {
-    inBounds: (pos: Vec2)=> boolean
-    getCell: (pos: Vec2)=> A
-    neighbour: (pos: Vec2, diff: Vec2)=> A
-    changeCell: (pos: Vec2, update: (pre: A, neighbour: (diff: Vec2) => A) => A)=> void
-    canMove: (from: Vec2, to: Vec2)=> Vec2
-    isSolidAt: (pos: Vec2)=> boolean
-    update: ()=> void
+    inBounds: (pos: Vec2) => boolean
+    getCell: (pos: Vec2) => A
+    neighbour: (pos: Vec2, diff: Vec2) => A
+    changeCell: (pos: Vec2, update: (pre: A, neighbour: (diff: Vec2) => A) => A) => void
+    canMove: (from: Vec2, to: Vec2) => Vec2
+    isSolidAt: (pos: Vec2) => boolean
+    update: () => void
 }
 
 export type ArrayState2DConfig<A> = {
     defaultCell: A,
     boundMin: Vec2,
     boundMax: Vec2,
+    timeBetweenUpdates: number,
     solid: (a: A) => boolean,
     neighbourhoodRadius: number,
     transition: (curr: A, neighbour: (diff: Vec2) => A) => A
@@ -33,11 +34,13 @@ export function ArrayStateFromConfig<A>({
     defaultCell,
     boundMin = { x: 0, y: 0 },
     boundMax = { x: 10, y: 10 },
+    timeBetweenUpdates = 1000,
     solid = () => false,
     neighbourhoodRadius = 1,
     transition = (curr) => curr }: ArrayState2DConfig<A>): (state: State2D<A>) => ArrayState2D<A> {
 
     return (state = {}) => {
+        let timer = 0;
         return {
             inBounds(pos: Vec2): boolean {
                 return inBounds(boundMin, boundMax)(pos)
@@ -75,9 +78,9 @@ export function ArrayStateFromConfig<A>({
                 // open ground, normal collision applies from then on.
                 let escaped = !this.isSolidAt(pos);
 
-                if (equals(pos,end)) return to;
+                if (equals(pos, end)) return to;
 
-                const delta = sub(to,from);
+                const delta = sub(to, from);
                 const step = sign(delta);
 
                 const tDeltaX = delta.x !== 0 ? Math.abs(1 / delta.x) : Infinity;
@@ -129,6 +132,9 @@ export function ArrayStateFromConfig<A>({
             },
 
             update(time: number = 1): void {
+                timer += time;
+                if (timer > timeBetweenUpdates) { timer -= timeBetweenUpdates * Math.floor(timer / timeBetweenUpdates) }
+                else { return }
                 const r = neighbourhoodRadius;
                 const candidates = new Map<string, Vec2>();
                 for (const xKey in state) {
