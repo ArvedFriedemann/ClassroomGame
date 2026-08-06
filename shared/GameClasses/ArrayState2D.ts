@@ -133,9 +133,14 @@ export function ArrayStateFromConfig<A>({
 
             update(time: number = 1): void {
                 timer += time;
-                if (timer > timeBetweenUpdates) { timer -= timeBetweenUpdates * Math.floor(timer / timeBetweenUpdates) }
-                else { return }
+                if (timer < timeBetweenUpdates) { return }
+                timer %= timeBetweenUpdates;
+
                 const r = neighbourhoodRadius;
+
+                // Cells that could change: every stored cell, dilated by the neighbourhood
+                // radius. Clipped to the bounds — otherwise the stored region grows by r in
+                // every direction each generation and never shrinks.
                 const candidates = new Map<string, Vec2>();
                 for (const xKey in state) {
                     const x = Number(xKey);
@@ -144,12 +149,15 @@ export function ArrayStateFromConfig<A>({
                         for (let dx = -r; dx <= r; dx++) {
                             for (let dy = -r; dy <= r; dy++) {
                                 const p = add(base, { x: dx, y: dy });
+                                if (!this.inBounds(p)) { continue }
                                 candidates.set(vecToString(p), p);
                             }
                         }
                     }
                 }
 
+                // Compute the whole generation before writing any of it back, so cells see
+                // the previous generation's neighbours rather than a half-updated state.
                 const nextValues: { pos: Vec2; value: A }[] = [];
                 for (const pos of candidates.values()) {
                     const curr = this.getCell(pos);
@@ -158,8 +166,7 @@ export function ArrayStateFromConfig<A>({
                 }
 
                 for (const { pos, value } of nextValues) {
-                    if (state[pos.x] === undefined) state[pos.x] = {};
-                    state[pos.x][pos.y] = value;
+                    this.changeCell(pos, () => value);
                 }
             }
         }
