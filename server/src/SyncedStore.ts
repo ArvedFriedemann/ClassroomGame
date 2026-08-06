@@ -22,7 +22,6 @@ export function createSyncedStore<MSGType, StateType>(
     const game = gameSpec.create(state)
 
     const TICK_MS = 50;
-    let dirty = false;
 
     const broadcast = () => {
         const data = JSON.stringify({ type: 'full', state });
@@ -35,9 +34,7 @@ export function createSyncedStore<MSGType, StateType>(
     };
 
     const tickTimer = setInterval(() => {
-        if (!dirty) return;
         game.update(TICK_MS)
-        dirty = false;
         broadcast();
     }, TICK_MS);
 
@@ -55,7 +52,6 @@ export function createSyncedStore<MSGType, StateType>(
         ws.send(JSON.stringify({ type: 'full', state: game.getState() }));
         ws.on('message', (raw) => {
             game.receive(JSON.parse(raw.toString()) as MSGType);
-            dirty = true;
         });
         ws.on('close', () => {
             if (connections.get(userId) === ws) connections.delete(userId);
