@@ -11,6 +11,8 @@ import { RenderPlayers } from "./GameRenders/PlayerRenderer.tsx";
 import { GameProd } from "../../shared/GameClasses/Game.ts";
 import { usePlayerControls } from "./GameControls/PlayerControls.ts";
 
+import levelRaw from "../../shared/Assets/Level.svg?raw"
+
 const SCALE = 32;
 const MIN: Vec2 = { x: 0, y: 0 };
 const MAX: Vec2 = { x: 10, y: 10 };
@@ -34,11 +36,35 @@ function Game(props: { userName: () => string }): JSX.Element {
         home: MIN,
     });
 
+    const domP = new DOMParser()
+    const level = domP.parseFromString(levelRaw, "image/svg+xml")
+    const root = level.querySelector("svg")!;
+    const viewBox = root.getAttribute("viewBox")!;
+    const [vx, vy, vw, vh] = viewBox.split(/[\s,]+/).map(Number);
+    const INKSCAPE = level.documentElement.lookupNamespaceURI("inkscape")!;
+    const layers = [...level.querySelectorAll("g")]
+        .filter(el => el.getAttributeNS(INKSCAPE, "groupmode") === "layer");
+    const layerObj: { [layer: string]: Element } = {}
+    for (const el of layers) {
+        const name = el.getAttribute("inkscape:label")
+        if (name === null) { continue }
+        layerObj[name] = el
+    }
+    console.log("layer count: " + layers.length + " layerObject keys: " + JSON.stringify(Object.keys(layerObj)))
+
+    const Level = () => layerObj["BG"]//<img src={level} style={{ position: 'absolute', inset: 0 }} />
+
     return (
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                 <div style={{ position: "relative", width: "fit-content" }}>
-                    <div>
+                    <svg
+                        width={vw}
+                        height={vh}
+                        viewBox={viewBox}>
+                        <Level />
+                    </svg>
+                    {/* <div>
                         <RenderArrayState
                             state={() => GameOfLifeArrayState2D()(state.automaton)}
                             scale={SCALE}
@@ -46,7 +72,7 @@ function Game(props: { userName: () => string }): JSX.Element {
                             max={() => MAX}
                             renderElem={b => b ? <>1</> : <>0</>}
                         />
-                    </div>
+                    </div> */}
                     <RenderPlayers
                         players={() => state.player}
                         scale={SCALE}
