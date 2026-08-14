@@ -15,7 +15,8 @@ import { usePlayerControls } from "./GameControls/PlayerControls.ts";
 
 import levelRaw from "../../shared/Assets/Level.svg?raw"
 
-const SCALE = 32;
+// const SCALE = 32;
+const SCALE = 1;
 const MIN: Vec2 = { x: 0, y: 0 };
 const MAX: Vec2 = { x: 10, y: 10 };
 
@@ -47,7 +48,7 @@ function Game(props: { userName: () => string }): JSX.Element {
         player: { msg: MovingPlayerMsg, state: MovingPlayerState, own: MultiplayerState }
     }
     const { state, send, connected } = createSyncedStore(wsUrl, GameProd<Gametype>(
-        { player: MovingPlayerGame() },//{ automaton: GameOfLife(), player: MovingPlayerGame() },
+        { player: MovingPlayerGame(32) },//{ automaton: GameOfLife(), player: MovingPlayerGame() },
         { player(state) { return { environment: polygonEnvironment(parsePolygons(layerObj["Walls"])) , players: state.player } } })); // GameOfLifeArrayState2D()(state.automaton)
 
     const me = () => props.userName();
@@ -65,6 +66,7 @@ function Game(props: { userName: () => string }): JSX.Element {
                         width={vw}
                         height={vh}
                         viewBox={viewBox}>
+                        scale={SCALE}
                         <Level />
                     </svg>
                     {/* <div>

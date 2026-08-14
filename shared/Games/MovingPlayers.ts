@@ -11,7 +11,7 @@ export type MovingPlayerMsg =
     | { type: "connect", player: string }
     | { type: "teleport", player: string, position: Vec2 }
 
-export function MovingPlayerGame(): Game<MovingPlayerMsg, MovingPlayerState, MultiplayerState> {
+export function MovingPlayerGame(playerSpeed = 1): Game<MovingPlayerMsg, MovingPlayerState, MultiplayerState> {
     return {
         initial() {
             return {}
@@ -31,7 +31,7 @@ export function MovingPlayerGame(): Game<MovingPlayerMsg, MovingPlayerState, Mul
                     switch (msg.type) {
                         case 'start':
                             if (msg.player in state.players) {
-                                state.players[msg.player].velocity = normalise(msg.direction)
+                                state.players[msg.player].velocity = scale(normalise(msg.direction), playerSpeed)
                             }
                             break;
                         case 'stop':

@@ -132,11 +132,9 @@ export const polygonEnvironment = (
                 if (!wasLegal) entry = at
             } else if (wasLegal) {
                 const res = add(from, scale(d, Math.max(entry, at - tEps)))
-                console.log("Move from %s to %s stopped at %s", vecToString(from), vecToString(to), vecToString(res))
                 return res
             }
         }
-        console.log("Move from %s to %s is valid", vecToString(from), vecToString(to))
         return to                      // never leaves the legal region
     },
 })

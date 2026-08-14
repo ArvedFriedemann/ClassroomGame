@@ -137,7 +137,7 @@ type Gametype = {
 }
 
 const synchedStore = createSyncedStore(httpServer, GameProd<Gametype>(
-    { player: MovingPlayerGame() },//{ automaton: GameOfLife(), player: MovingPlayerGame() },
+    { player: MovingPlayerGame(32) },//{ automaton: GameOfLife(), player: MovingPlayerGame() },
     { player(state) { return { environment: polygonEnvironment(parsePolygons(layerObj["Walls"])) , players: state.player } } }) ,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
