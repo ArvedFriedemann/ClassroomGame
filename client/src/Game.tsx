@@ -80,6 +80,7 @@ function Game(props: { userName: () => string }): JSX.Element {
                     </div> */}
                     <RenderPlayers
                         players={() => state.player}
+                        scaleIcon={32}
                         scale={SCALE}
                         min={() => MIN}
                         self={me}

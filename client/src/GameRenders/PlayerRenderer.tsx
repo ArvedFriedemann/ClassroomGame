@@ -17,6 +17,7 @@ function hueOf(name: string): number {
 export function RenderPlayers(props: {
     players: () => Record<string, { pos: Vec2 }>,
     scale: number,
+    scaleIcon: number,
     min: () => Vec2,
     self?: () => string,
 }): JSX.Element {
@@ -37,8 +38,9 @@ export function RenderPlayers(props: {
                             position: "absolute",
                             left: `${(pos().x - props.min().x) * props.scale}px`,
                             top: `${(pos().y - props.min().y) * props.scale}px`,
-                            width: `${props.scale}px`,
-                            height: `${props.scale}px`,
+                            width: `${props.scaleIcon}px`,
+                            height: `${props.scaleIcon}px`,
+                            transform: "translate(-50%, -50%)",
                             display: "flex",
                             "align-items": "center",
                             "justify-content": "center",
@@ -48,8 +50,8 @@ export function RenderPlayers(props: {
                     >
                         <div
                             style={{
-                                width: `${props.scale * 0.68}px`,
-                                height: `${props.scale * 0.68}px`,
+                                width: `${props.scaleIcon * 0.68}px`,
+                                height: `${props.scaleIcon * 0.68}px`,
                                 "border-radius": "50%",
                                 background: `hsl(${hue} 70% 55%)`,
                                 border: isSelf()
@@ -59,7 +61,7 @@ export function RenderPlayers(props: {
                                 display: "flex",
                                 "align-items": "center",
                                 "justify-content": "center",
-                                "font-size": `${props.scale * 0.36}px`,
+                                "font-size": `${props.scaleIcon * 0.36}px`,
                                 "font-weight": 700,
                                 color: "#12141a",
                                 "line-height": 1,
@@ -70,8 +72,10 @@ export function RenderPlayers(props: {
                         <div
                             style={{
                                 position: "absolute",
-                                top: `${props.scale * 0.86}px`,
-                                "font-size": `${Math.max(8, props.scale * 0.28)}px`,
+                                top: "100%",
+                                left: "50%",
+                                transform: "translateX(-50%)",
+                                "font-size": `${Math.max(8, props.scaleIcon * 0.28)}px`,
                                 color: "#c8cede",
                                 "white-space": "nowrap",
                                 "text-shadow": "0 1px 2px #000",
