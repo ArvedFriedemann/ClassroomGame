@@ -1,8 +1,9 @@
 import { type Vec2 } from "./Vec2"
 import { type Polygon } from "./Polygons"
+import type { XmlElement } from "./XmlElements"
 
 
-export function parsePolygons(element: Element): Polygon[] {
+export function parsePolygons(element: XmlElement): Polygon[] {
     return [
         ...[...element.querySelectorAll("path")]
             .flatMap(p => pathToPolygons(p.getAttribute("d") ?? "")),

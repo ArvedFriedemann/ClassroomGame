@@ -12,8 +12,11 @@ import { parsePolygons } from '../../shared/Util/SVGPolygons.ts'
 import { RenderPlayers } from "./GameRenders/PlayerRenderer.tsx";
 import { GameProd } from "../../shared/GameClasses/Game.ts";
 import { usePlayerControls } from "./GameControls/PlayerControls.ts";
+import { TestGame } from "../../shared/Games/TestGame.ts"
 
 import levelRaw from "../../shared/Assets/Level.svg?raw"
+import { loadLevel } from "../../shared/Util/Level.ts";
+import { parseSVG } from "./ParseSVG.ts";
 
 // const SCALE = 32;
 const SCALE = 1;
@@ -24,32 +27,12 @@ function Game(props: { userName: () => string }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
 
+    const {root, layers, viewport} = loadLevel( levelRaw, parseSVG )
 
-    const domP = new DOMParser()
-    const level = domP.parseFromString(levelRaw, "image/svg+xml")
-    const root = level.querySelector("svg")!;
-    const viewBox = root.getAttribute("viewBox")!;
-    const [vx, vy, vw, vh] = viewBox.split(/[\s,]+/).map(Number);
-    const INKSCAPE = level.documentElement.lookupNamespaceURI("inkscape")!;
-    const layers = [...level.querySelectorAll("g")]
-        .filter(el => el.getAttributeNS(INKSCAPE, "groupmode") === "layer");
-    const layerObj: { [layer: string]: Element } = {}
-    for (const el of layers) {
-        const name = el.getAttribute("inkscape:label")
-        if (name === null) { continue }
-        layerObj[name] = el
-    }
+    const game = TestGame(layers)
+    const { state, send, connected } = createSyncedStore(wsUrl,game); // GameOfLifeArrayState2D()(state.automaton)
 
-    const Level = () => layerObj["BG"]//<img src={level} style={{ position: 'absolute', inset: 0 }} />
-
-
-    type Gametype = {
-        //automaton: { msg: {}, state: State2D<boolean> }
-        player: { msg: MovingPlayerMsg, state: MovingPlayerState, own: MultiplayerState }
-    }
-    const { state, send, connected } = createSyncedStore(wsUrl, GameProd<Gametype>(
-        { player: MovingPlayerGame(32) },//{ automaton: GameOfLife(), player: MovingPlayerGame() },
-        { player(state) { return { environment: polygonEnvironment(parsePolygons(layerObj["Walls"])) , players: state.player } } })); // GameOfLifeArrayState2D()(state.automaton)
+    const Level = () => layers["BG"]
 
     const me = () => props.userName();
     usePlayerControls({
@@ -63,9 +46,9 @@ function Game(props: { userName: () => string }): JSX.Element {
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
                 <div style={{ position: "relative", width: "fit-content" }}>
                     <svg
-                        width={vw}
-                        height={vh}
-                        viewBox={viewBox}>
+                        width={viewport.vw}
+                        height={viewport.vh}
+                        viewBox={viewport.viewBox}>
                         scale={SCALE}
                         <Level />
                     </svg>

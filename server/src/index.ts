@@ -1,6 +1,5 @@
 import { createServer } from 'http';
 import { readFile } from 'fs/promises';
-import { WebSocketServer } from 'ws';
 import path from 'path';
 
 import { LoginState } from './LoginState';
@@ -18,7 +17,9 @@ import { parsePolygons } from '../../shared/Util/SVGPolygons.ts'
 import { DOMParser } from "linkedom";
 // import levelRaw from "../../shared/Assets/Level.svg?raw"
 import { readFileSync } from "node:fs";
-const levelRaw = readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8");
+import { TestGame } from '../../shared/Games/TestGame.ts';
+import { parseSVG } from './ParseSVG.ts';
+import { loadLevel } from '../../shared/Util/Level.ts';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -115,30 +116,8 @@ const httpServer = createServer(async (req, res) => {
 //     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 // );
 
-
-const doc = new DOMParser().parseFromString(levelRaw, "image/svg+xml");
-const root = doc.documentElement;
-
-const [vx, vy, vw, vh] = root.getAttribute("viewBox")!.split(/[\s,]+/).map(Number);
-
-const layerObj: { [layer: string]: Element } = {}
-for (const g of Array.from(root.getElementsByTagName("g"))) {
-  if (g.getAttribute("inkscape:groupmode") !== "layer") continue;
-  const label = g.getAttribute("inkscape:label");
-  if (label) layerObj[label] = g;
-}
-
-const Level = () => layerObj["BG"]//<img src={level} style={{ position: 'absolute', inset: 0 }} />
-
-
-type Gametype = {
-    //automaton: { msg: {}, state: State2D<boolean> }
-    player: { msg: MovingPlayerMsg, state: MovingPlayerState, own: MultiplayerState }
-}
-
-const synchedStore = createSyncedStore(httpServer, GameProd<Gametype>(
-    { player: MovingPlayerGame(32) },//{ automaton: GameOfLife(), player: MovingPlayerGame() },
-    { player(state) { return { environment: polygonEnvironment(parsePolygons(layerObj["Walls"])) , players: state.player } } }) ,
+const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
+const synchedStore = createSyncedStore(httpServer, TestGame(level.layers) ,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
 
