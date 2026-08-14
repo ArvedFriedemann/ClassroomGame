@@ -12,6 +12,13 @@ import { GameOfLife, GameOfLifeArrayState2D } from '../../shared/Games/GameOfLif
 import { MovingPlayerGame, MovingPlayerMsg, MovingPlayerState, MultiplayerState } from '../../shared/Games/MovingPlayers.ts'
 import { ArrayState2D, State2D } from '../../shared/GameClasses/ArrayState2D.ts';
 import { GameProd } from '../../shared/GameClasses/Game.ts';
+import { polygonEnvironment } from '../../shared/Util/Polygons.ts'
+import { parsePolygons } from '../../shared/Util/SVGPolygons.ts'
+
+import { DOMParser } from "linkedom";
+// import levelRaw from "../../shared/Assets/Level.svg?raw"
+import { readFileSync } from "node:fs";
+const levelRaw = readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8");
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -108,16 +115,33 @@ const httpServer = createServer(async (req, res) => {
 //     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 // );
 
+
+const doc = new DOMParser().parseFromString(levelRaw, "image/svg+xml");
+const root = doc.documentElement;
+
+const [vx, vy, vw, vh] = root.getAttribute("viewBox")!.split(/[\s,]+/).map(Number);
+
+const layerObj: { [layer: string]: Element } = {}
+for (const g of Array.from(root.getElementsByTagName("g"))) {
+  if (g.getAttribute("inkscape:groupmode") !== "layer") continue;
+  const label = g.getAttribute("inkscape:label");
+  if (label) layerObj[label] = g;
+}
+
+const Level = () => layerObj["BG"]//<img src={level} style={{ position: 'absolute', inset: 0 }} />
+
+
 type Gametype = {
-    automaton: { msg: {}, state: State2D<boolean>}
+    //automaton: { msg: {}, state: State2D<boolean> }
     player: { msg: MovingPlayerMsg, state: MovingPlayerState, own: MultiplayerState }
 }
 
 const synchedStore = createSyncedStore(httpServer, GameProd<Gametype>(
-    { automaton: GameOfLife(), player: MovingPlayerGame() }, 
-    { player(state) { return { environment: GameOfLifeArrayState2D()(state.automaton) , players: state.player } }}) ,
+    { player: MovingPlayerGame() },//{ automaton: GameOfLife(), player: MovingPlayerGame() },
+    { player(state) { return { environment: polygonEnvironment(parsePolygons(layerObj["Walls"])) , players: state.player } } }) ,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
+
 
 // const wss = new WebSocketServer({ server: httpServer });
 
@@ -139,7 +163,3 @@ const synchedStore = createSyncedStore(httpServer, GameProd<Gametype>(
 httpServer.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
-
-function randomInitState(): State2D<boolean> {
-    throw new Error('Function not implemented.');
-}

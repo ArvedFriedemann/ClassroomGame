@@ -7,6 +7,8 @@ import { type State2D } from "../../shared/GameClasses/ArrayState2D.ts";
 import { GameOfLife, GameOfLifeArrayState2D } from '../../shared/Games/GameOfLife.ts'
 import { MovingPlayerGame, type MovingPlayerMsg, type MovingPlayerState, type MultiplayerState } from '../../shared/Games/MovingPlayers.ts'
 import { RenderArrayState } from "./GameRenders/ArrayStateRenderer.tsx";
+import { polygonEnvironment } from '../../shared/Util/Polygons.ts'
+import { parsePolygons } from '../../shared/Util/SVGPolygons.ts'
 import { RenderPlayers } from "./GameRenders/PlayerRenderer.tsx";
 import { GameProd } from "../../shared/GameClasses/Game.ts";
 import { usePlayerControls } from "./GameControls/PlayerControls.ts";
@@ -21,20 +23,6 @@ function Game(props: { userName: () => string }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
 
-    type Gametype = {
-        automaton: { msg: {}, state: State2D<boolean> }
-        player: { msg: MovingPlayerMsg, state: MovingPlayerState, own: MultiplayerState }
-    }
-    const { state, send, connected } = createSyncedStore(wsUrl, GameProd<Gametype>(
-        { automaton: GameOfLife(), player: MovingPlayerGame() },
-        { player(state) { return { environment: GameOfLifeArrayState2D()(state.automaton), players: state.player } } }));
-
-    const me = () => props.userName();
-    usePlayerControls({
-        player: me,
-        send: content => send({ type: "player", content }),
-        home: MIN,
-    });
 
     const domP = new DOMParser()
     const level = domP.parseFromString(levelRaw, "image/svg+xml")
@@ -50,9 +38,24 @@ function Game(props: { userName: () => string }): JSX.Element {
         if (name === null) { continue }
         layerObj[name] = el
     }
-    console.log("layer count: " + layers.length + " layerObject keys: " + JSON.stringify(Object.keys(layerObj)))
 
     const Level = () => layerObj["BG"]//<img src={level} style={{ position: 'absolute', inset: 0 }} />
+
+
+    type Gametype = {
+        //automaton: { msg: {}, state: State2D<boolean> }
+        player: { msg: MovingPlayerMsg, state: MovingPlayerState, own: MultiplayerState }
+    }
+    const { state, send, connected } = createSyncedStore(wsUrl, GameProd<Gametype>(
+        { player: MovingPlayerGame() },//{ automaton: GameOfLife(), player: MovingPlayerGame() },
+        { player(state) { return { environment: polygonEnvironment(parsePolygons(layerObj["Walls"])) , players: state.player } } })); // GameOfLifeArrayState2D()(state.automaton)
+
+    const me = () => props.userName();
+    usePlayerControls({
+        player: me,
+        send: content => send({ type: "player", content }),
+        home: MIN,
+    });
 
     return (
         <>

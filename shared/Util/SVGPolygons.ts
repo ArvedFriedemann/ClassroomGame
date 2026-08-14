@@ -1,51 +1,55 @@
-import { readFile } from "fs/promises";
-import { Vec2 } from "./Vec2";
+import { type Vec2 } from "./Vec2"
+import { type Polygon } from "./Polygons"
 
-export type Polygon = Vec2[];
 
-export async function loadSVGPolygons(
-    svgPath: string,
-    layerName: string = "Walls"
-): Promise<Polygon[]> {
-    // Read SVG from disk
-    const svgText = await readFile(svgPath, "utf-8");
-
-    // Parse XML
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(svgText, "image/svg+xml");
-
-    // Find Inkscape layer
-    const layer = Array.from(doc.querySelectorAll("g")).find(group =>
-        group.getAttribute("inkscape:label") === layerName ||
-        group.getAttribute("label") === layerName ||
-        group.id === layerName
-    );
-
-    if (!layer) {
-        throw new Error(`Layer "${layerName}" not found.`);
-    }
-
-    // Extract polygons
-    return Array.from(layer.querySelectorAll("polygon"))
-        .map(parsePolygon);
+export function parsePolygons(element: Element): Polygon[] {
+    return [
+        ...[...element.querySelectorAll("path")]
+            .flatMap(p => pathToPolygons(p.getAttribute("d") ?? "")),
+        ...[...element.querySelectorAll("polygon, polyline")]
+            .map(p => parsePoints(p.getAttribute("points") ?? "")),
+    ]
 }
 
-
-function parsePolygon(element: SVGPolygonElement): Polygon {
-    const points = element.getAttribute("points");
-
-    if (!points) {
-        return [];
-    }
-
-    return points
-        .trim()
-        .split(/\s+/)
-        .map(parseVec2);
+function parsePoints(s: string): Polygon {
+    const n = (s.match(/-?\d*\.?\d+(?:[eE][+-]?\d+)?/g) ?? []).map(Number)
+    return Array.from({ length: n.length >> 1 }, (_, k) => ({ x: n[2*k], y: n[2*k+1] }))
 }
 
+const TOKEN = /[MmLlHhVvZzCcSsQqTtAa]|-?\d*\.?\d+(?:[eE][+-]?\d+)?/g
+const IS_CMD = /^[MmLlHhVvZzCcSsQqTtAa]$/
 
-function parseVec2(point: string): Vec2 {
-    const [x, y] = point.split(",").map(Number);
-    return { x, y };
+function pathToPolygons(d: string): Polygon[] {
+    const tokens = d.match(TOKEN) ?? []
+    const polys: Polygon[] = []
+    let current: Polygon = []
+    let cursor: Vec2 = { x: 0, y: 0 }
+    let start: Vec2 = { x: 0, y: 0 }
+    let cmd = ""
+    let i = 0
+
+    const num = () => Number(tokens[i++])
+    const push = (p: Vec2) => { current.push(p); cursor = p }
+    const flush = () => { if (current.length >= 2) polys.push(current); current = [] }
+
+    while (i < tokens.length) {
+        if (IS_CMD.test(tokens[i])) cmd = tokens[i++]
+        else if (cmd === "M") cmd = "L"   // implicit lineto after moveto
+        else if (cmd === "m") cmd = "l"
+
+        switch (cmd) {
+            case "M": { flush(); start = { x: num(), y: num() }; push(start); break }
+            case "m": { flush(); start = { x: cursor.x + num(), y: cursor.y + num() }; push(start); break }
+            case "L": push({ x: num(), y: num() }); break
+            case "l": push({ x: cursor.x + num(), y: cursor.y + num() }); break
+            case "H": push({ x: num(), y: cursor.y }); break
+            case "h": push({ x: cursor.x + num(), y: cursor.y }); break
+            case "V": push({ x: cursor.x, y: num() }); break
+            case "v": push({ x: cursor.x, y: cursor.y + num() }); break
+            case "Z": case "z": { flush(); cursor = start; break }
+            default: throw new Error(`Unsupported path command: ${cmd}`)
+        }
+    }
+    flush()
+    return polys
 }
