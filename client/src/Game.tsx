@@ -3,16 +3,10 @@ import './Game.css'
 
 import { createSyncedStore } from './SyncedStore.ts';
 import { type Vec2 } from "../../shared/Util/Vec2";
-import { type State2D } from "../../shared/GameClasses/ArrayState2D.ts";
-import { GameOfLife, GameOfLifeArrayState2D } from '../../shared/Games/GameOfLife.ts'
-import { MovingPlayerGame, type MovingPlayerMsg, type MovingPlayerState, type MultiplayerState } from '../../shared/Games/MovingPlayers.ts'
-import { RenderArrayState } from "./GameRenders/ArrayStateRenderer.tsx";
-import { polygonEnvironment } from '../../shared/Util/Polygons.ts'
-import { parsePolygons } from '../../shared/Util/SVGPolygons.ts'
 import { RenderPlayers } from "./GameRenders/PlayerRenderer.tsx";
 import { GameProd } from "../../shared/GameClasses/Game.ts";
 import { usePlayerControls } from "./GameControls/PlayerControls.ts";
-import { TestGame } from "../../shared/Games/TestGame.ts"
+import { TestGame, playerInput } from "../../shared/Games/TestGame.ts"
 
 import levelRaw from "../../shared/Assets/Level.svg?raw"
 import { loadLevel } from "../../shared/Util/Level.ts";
@@ -37,7 +31,7 @@ function Game(props: { userName: () => string }): JSX.Element {
     const me = () => props.userName();
     usePlayerControls({
         player: me,
-        send: content => send({ type: "player", content }),
+        send: content => send(playerInput(me(), content)),
         home: MIN,
     });
 

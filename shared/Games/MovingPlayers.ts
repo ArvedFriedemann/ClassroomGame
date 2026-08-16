@@ -1,58 +1,47 @@
 import { add, normalise, scale, type Vec2 } from '../Util/Vec2'
 import { type BooleanEnvironment } from '../GameClasses/BooleanEnvironment'
-import { type Game } from '../GameClasses/Game'
+import { type Game, type Family } from '../GameClasses/Game'
 
-export type PlayerState = { name: string, pos: Vec2, velocity: Vec2 }
-export type MultiplayerState = { [name: string]: PlayerState }
-export type MovingPlayerState = { environment: BooleanEnvironment, players: MultiplayerState }
+export type MovingPlayer = { pos: Vec2, velocity: Vec2 }
+export type MovingPlayerCtx = { self: MovingPlayer, environment: BooleanEnvironment }
+
 export type MovingPlayerMsg =
-    { type: "start", player: string, direction: Vec2 }
-    | { type: "stop", player: string, direction: Vec2 }
-    | { type: "connect", player: string }
-    | { type: "teleport", player: string, position: Vec2 }
+    { type: "start", direction: Vec2 }
+    | { type: "stop" }
+    | { type: "teleport", position: Vec2 }
 
-export function MovingPlayerGame(playerSpeed = 1): Game<MovingPlayerMsg, MovingPlayerState, MultiplayerState> {
+export function MovingPlayerGame(playerSpeed = 1): Game<MovingPlayerMsg, MovingPlayerCtx, MovingPlayer> {
     return {
         initial() {
-            return {}
+            return { pos: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }
         },
-        create(state) {
+        create(ctx) {
             return {
                 update(time: number = 1) {
-                    for (const p in state.players) {
-                        const currPos = state.players[p].pos
-                        const newPos = add(currPos, scale(state.players[p].velocity, time/1000))
-                        const target = state.environment.canMove(currPos, newPos)
-                        state.players[p].pos = target
-                        // if(!target.equals(newPos)){ this.stopPlayer(p) } // might be done by just releasing the walking button
-                    }
+                    const target = add(ctx.self.pos, scale(ctx.self.velocity, time / 1000))
+                    ctx.self.pos = ctx.environment.canMove(ctx.self.pos, target)
                 },
                 receive(msg) {
                     switch (msg.type) {
                         case 'start':
-                            if (msg.player in state.players) {
-                                state.players[msg.player].velocity = scale(normalise(msg.direction), playerSpeed)
-                            }
+                            ctx.self.velocity = scale(normalise(msg.direction), playerSpeed)
                             break;
                         case 'stop':
-                            if (msg.player in state.players) {
-                                state.players[msg.player].velocity = { x: 0, y: 0 }
-                            }
-                            break;
-                        case 'connect':
-                             if (msg.player in state.players) { break }
-                             state.players[msg.player] = { name: msg.player, pos: { x: 0, y: 0 }, velocity: { x: 0, y: 0 } }
+                            ctx.self.velocity = { x: 0, y: 0 }
                             break;
                         case 'teleport':
-                            if (msg.player in state.players) {
-                                state.players[msg.player].pos = { x: 0, y: 0 }
-                                state.players[msg.player].velocity = { x: 0, y: 0 }
-                            }
+                            ctx.self.pos = msg.position
+                            ctx.self.velocity = { x: 0, y: 0 }
                             break;
                     }
                 },
-                getState() { return state }
+                getState() { return ctx }
             }
         },
     }
 }
+
+export type MovingPlayersCtx = { players: Family<MovingPlayer>, environment: BooleanEnvironment }
+
+export const movingPlayerContext = (ctx: MovingPlayersCtx, key: string): MovingPlayerCtx =>
+    ({ self: ctx.players[key], environment: ctx.environment })

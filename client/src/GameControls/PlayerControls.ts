@@ -52,16 +52,17 @@ export function usePlayerControls(opts: PlayerControlsOptions): void {
         if (same(direction, sent)) return;
         sent = direction;
         opts.send(isZero(direction)
-            ? { type: "stop", player: opts.player(), direction: ZERO }
-            : { type: "start", player: opts.player(), direction: normalise(direction) });
+            ? { type: "stop" }
+            : { type: "start", direction: normalise(direction) });
     };
 
-    // userName is still empty during onMount, so connect waits for it.
-    // Re-sending is harmless: the server ignores a connect for a known player.
-    createEffect(() => {
-        const name = opts.player();
-        if (name) opts.send({ type: "connect", player: name });
-    });
+    // now done serverside
+    // // userName is still empty during onMount, so connect waits for it.
+    // // Re-sending is harmless: the server ignores a connect for a known player.
+    // createEffect(() => {
+    //     const name = opts.player();
+    //     if (name) opts.send({ type: "connect", player: name });
+    // });
 
     onMount(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -72,7 +73,7 @@ export function usePlayerControls(opts: PlayerControlsOptions): void {
                 pressed.add(key);
                 sync();
             } else if (homeKey !== null && key === homeKey) {
-                opts.send({ type: "teleport", player: opts.player(), position: home });
+                opts.send({ type: "teleport", position: home });
                 // teleport clears velocity server-side; resend whatever is still held
                 sent = ZERO;
                 sync();

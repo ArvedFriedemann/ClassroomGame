@@ -1,18 +1,52 @@
-
-import { MovingPlayerGame, type MovingPlayerMsg, type MovingPlayerState, type MultiplayerState } from "./MovingPlayers";
-import { GameProd } from "../GameClasses/Game";
+import { GameProd, type Msgs, GameFamily, type Family, type FamilyMessage  } from "../GameClasses/Game";
+import {
+    MovingPlayerGame,
+    movingPlayerContext,
+    type MovingPlayer,
+    type MovingPlayerMsg,
+    type MovingPlayersCtx,
+} from "./MovingPlayers";
 import { polygonEnvironment } from "../Util/Polygons";
 import { parsePolygons } from "../Util/SVGPolygons";
 import type { XmlElement } from "../Util/XmlElements";
 
 type Gametype = {
-    player: { msg: MovingPlayerMsg, state: MovingPlayerState, own: MultiplayerState }
+    player: {
+        msg: FamilyMessage<MovingPlayerMsg>,
+        state: MovingPlayersCtx,
+        own: Family<MovingPlayer>,
+    }
 }
 
-export const TestGame = (layers: { [s: string]: XmlElement }) => GameProd<Gametype>(
-  { player: MovingPlayerGame(32) },
-  { player: (state) => ({
-      environment: polygonEnvironment(parsePolygons(layers["Walls"])),
-      players: state.player,
-    }) },
-);
+export const TestGame = (layers: { [s: string]: XmlElement }) => {
+    const environment = polygonEnvironment(parsePolygons(layers["Walls"]))
+
+    return GameProd<Gametype>(
+        {
+            player: GameFamily(
+                MovingPlayerGame(32),
+                (ctx: MovingPlayersCtx) => ctx.players,
+                movingPlayerContext,
+            ),
+        },
+        {
+            player: (state) => ({ players: state.player, environment }),
+        },
+    )
+}
+
+// ---------------------------------------------------------------------------
+// Message constructors. join/leave are emitted by the socket layer only; the
+// client can reach `playerInput` and nothing else.
+// ---------------------------------------------------------------------------
+
+export type TestGameMsg = Msgs<Gametype>
+
+export const playerJoined = (key: string): TestGameMsg =>
+    ({ type: "player", content: { kind: "join", key } })
+
+export const playerLeft = (key: string): TestGameMsg =>
+    ({ type: "player", content: { kind: "leave", key } })
+
+export const playerInput = (key: string, content: MovingPlayerMsg): TestGameMsg =>
+    ({ type: "player", content: { kind: "msg", key, content } })
