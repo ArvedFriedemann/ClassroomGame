@@ -51,7 +51,10 @@ export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): Clo
     }
 }
 
-export type FamilyMessage<A> = { key: string, content: A }
+export type FamilyMessage<Msg> = 
+    | { kind: "join"; key: string }
+    | { kind: "leave"; key: string }
+    | { kind: "msg"; key: string; content: Msg }
 export type Family<A> = { [key: string]: A }
 
 export function GameFamily<Ctx, Msg, State, Own>(game: Game<Msg, State, Own>, ownStates: (ctx: Ctx) => Family<Own>, contextStates: (ctx: Ctx, key: string) => State): Game<FamilyMessage<Msg>, Ctx, Family<Own>> {
@@ -64,7 +67,7 @@ export function GameFamily<Ctx, Msg, State, Own>(game: Game<Msg, State, Own>, ow
             const sync = () => {
                 const dict = ownStates(state)
                 for (const k in dict) if (!(k in instances)) { instances[k] = game.create(contextStates(state, k)) }
-                // for (const k in instances) if (!(k in dict)) delete instances[k] //not doing cleanup yet
+                for (const k in instances) if (!(k in dict)) delete instances[k] //careful: individual state might be lost
             }
 
             return {
@@ -73,8 +76,18 @@ export function GameFamily<Ctx, Msg, State, Own>(game: Game<Msg, State, Own>, ow
                     for (const i in instances) { instances[i].update(time) }
                 },
                 receive: (msg) => {
-                    sync()
-                    instances[msg.key]?.receive(msg.content)
+                    switch (msg.kind) {
+                        case "join":
+                            if (!(msg.key in ownStates(state))) ownStates(state)[msg.key] = game.initial()
+                            sync()
+                            break
+                        case "leave":
+                            delete ownStates(state)[msg.key]; delete instances[msg.key]
+                            break
+                        case "msg":
+                            sync(); instances[msg.key]?.receive(msg.content)
+                            break
+                    }
                 },
                 getState: () => state
             }
