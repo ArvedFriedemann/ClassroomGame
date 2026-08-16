@@ -5,7 +5,9 @@ import { ClosedGame } from '../../shared/GameClasses/Game.ts'
 export function createSyncedStore<MSGType, StateType>(
     server: Server,
     gameSpec: ClosedGame<MSGType, StateType>,
-    authenticate: (req: IncomingMessage) => string | null,
+    joinMsg: (player: string) => MSGType | null = () => null,
+    removeMsg: (player: string) => MSGType | null = () => null,
+    authenticate: (req: IncomingMessage) => string | null = () => null,
 ) {
     const wss = new WebSocketServer({
         server,
@@ -38,6 +40,16 @@ export function createSyncedStore<MSGType, StateType>(
         broadcast();
     }, TICK_MS);
 
+    const join = (userId: string) => {
+        const msg = joinMsg(userId)
+        if (msg) { game.receive(msg) }
+    }
+
+    const remove = (userId: string) => {
+        const msg = removeMsg(userId)
+        if (msg) { game.receive(msg) }
+    }
+
     wss.on('connection', (ws, req) => {
         const userId = (req as any).userId as string;
         (ws as any).userId = userId;
@@ -49,11 +61,14 @@ export function createSyncedStore<MSGType, StateType>(
         }
         connections.set(userId, ws);
 
+        join(userId)
+
         ws.send(JSON.stringify({ type: 'full', state: game.getState() }));
         ws.on('message', (raw) => {
             game.receive(JSON.parse(raw.toString()) as MSGType);
         });
         ws.on('close', () => {
+            // remove(userId) //TODO: connection close should not terminate user, so that they can relog into their old state
             if (connections.get(userId) === ws) connections.delete(userId);
         });
     });

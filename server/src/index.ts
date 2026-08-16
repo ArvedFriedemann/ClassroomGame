@@ -17,7 +17,7 @@ import { parsePolygons } from '../../shared/Util/SVGPolygons.ts'
 import { DOMParser } from "linkedom";
 // import levelRaw from "../../shared/Assets/Level.svg?raw"
 import { readFileSync } from "node:fs";
-import { TestGame } from '../../shared/Games/TestGame.ts';
+import { playerJoined, playerLeft, TestGame } from '../../shared/Games/TestGame.ts';
 import { parseSVG } from './ParseSVG.ts';
 import { loadLevel } from '../../shared/Util/Level.ts';
 
@@ -118,6 +118,8 @@ const httpServer = createServer(async (req, res) => {
 
 const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
 const synchedStore = createSyncedStore(httpServer, TestGame(level.layers) ,
+    playerJoined,
+    playerLeft,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
 
