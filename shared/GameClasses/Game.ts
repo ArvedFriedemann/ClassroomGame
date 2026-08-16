@@ -50,3 +50,34 @@ export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): Clo
         }
     }
 }
+
+export type FamilyMessage<A> = { key: string, content: A }
+export type Family<A> = { [key: string]: A }
+
+export function GameFamily<Ctx, Msg, State, Own>(game: Game<Msg, State, Own>, ownStates: (ctx: Ctx) => Family<Own>, contextStates: (ctx: Ctx, key: string) => State): Game<FamilyMessage<Msg>, Ctx, Family<Own>> {
+    return {
+        initial: () => ({}),
+        create: (state) => {
+            const instances: Family<GameState<Msg, State>> = {}
+
+            // needed, as creating new indices for some games does not necessarily imply that other games set up their initial state for updating...
+            const sync = () => {
+                const dict = ownStates(state)
+                for (const k in dict) if (!(k in instances)) { instances[k] = game.create(contextStates(state, k)) }
+                // for (const k in instances) if (!(k in dict)) delete instances[k] //not doing cleanup yet
+            }
+
+            return {
+                update: (time) => {
+                    sync()
+                    for (const i in instances) { instances[i].update(time) }
+                },
+                receive: (msg) => {
+                    sync()
+                    instances[msg.key]?.receive(msg.content)
+                },
+                getState: () => state
+            }
+        }
+    }
+}
