@@ -43,8 +43,12 @@ function Game(props: { userName: () => string }): JSX.Element {
                         width={viewport.vw}
                         height={viewport.vh}
                         viewBox={viewport.viewBox}>
-                        scale={SCALE}
                         <Level />
+                        <RenderPlayers
+                            players={() => state.player}
+                            size={32}
+                            self={me}
+                        />
                     </svg>
                     {/* <div>
                         <RenderArrayState
@@ -55,11 +59,6 @@ function Game(props: { userName: () => string }): JSX.Element {
                             renderElem={b => b ? <>1</> : <>0</>}
                         />
                     </div> */}
-                    <RenderPlayers
-                        players={() => state.player}
-                        size={32}
-                        self={me}
-                    />
                 </div>
                 <p>Pfeiltasten oder WASD: bewegen. R: zurück zum Ursprung. </p>
             </Show>
