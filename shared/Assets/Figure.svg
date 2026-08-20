@@ -25,8 +25,8 @@
      inkscape:document-units="mm"
      showgrid="false"
      inkscape:zoom="6.3815719"
-     inkscape:cx="91.983606"
-     inkscape:cy="75.216577"
+     inkscape:cx="84.461949"
+     inkscape:cy="12.536096"
      inkscape:window-width="2560"
      inkscape:window-height="1531"
      inkscape:window-x="0"
@@ -36,25 +36,25 @@
   <defs
      id="defs2" />
   <g
-     inkscape:label="Layer 1"
+     inkscape:label="figure"
      inkscape:groupmode="layer"
      id="layer1"
      transform="translate(-0.19832009,4.1647681e-5)">
     <path
        id="path234"
        style="fill:#f7b100;fill-opacity:1;stroke:#000000;stroke-width:1.323;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:none;stroke-dashoffset:3.56939"
-       d="M 9.4530306,0.66145833 C 6.3983652,0.66141516 3.9220588,3.1377215 3.9220804,5.3265125 3.979779,5.808576 3.922102,16.679602 3.922102,16.679602 c 0,0.732895 0.5900216,1.322917 1.3229167,1.322917 h 8.5080083 c 0.732895,0 1.322916,-0.590022 1.322916,-1.322917 L 15.029972,5.3265126 C 14.984002,3.1377217 12.507696,0.66141542 9.4530306,0.66145833 Z"
+       d="m 0.15232784,-17.341102 c -3.05466544,-4.3e-5 -5.53097184,2.476263 -5.53095024,4.665054 0.057699,0.482063 2.16e-5,11.3530894 2.16e-5,11.3530894 0,0.73289495 0.5900216,1.322916952319 1.3229167,1.322916952319 h 8.5080083 c 0.732895,0 1.322916,-0.590022002319 1.322916,-1.322916952319 L 5.7292692,-12.676048 c -0.04597,-2.188791 -2.522276,-4.665097 -5.57694136,-4.665054 z"
        sodipodi:nodetypes="ccsssscc" />
     <path
        style="fill:#ff00d8;fill-opacity:0.157618;stroke:#000000;stroke-width:1.323;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:none;stroke-dashoffset:3.56939"
-       d="m 11.752601,11.583034 v 6.419485"
+       d="M 2.4518982,-6.4195266 V -4.1647681e-5"
        id="path1103"
        sodipodi:nodetypes="cc" />
     <ellipse
        style="fill:#dddddd;fill-opacity:1;stroke:#000000;stroke-width:1.323;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:none;stroke-dashoffset:3.56939"
        id="path1105"
-       cx="11.50895"
-       cy="5.7932687"
+       cx="2.2082474"
+       cy="-12.209292"
        rx="3.532819"
        ry="2.4467888" />
     <rect
@@ -62,8 +62,8 @@
        id="rect1879"
        width="3.0754144"
        height="9.1667051"
-       x="0.85982007"
-       y="4.595964"
+       x="-8.4408827"
+       y="-13.406597"
        ry="1.3229166" />
   </g>
 </svg>

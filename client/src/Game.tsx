@@ -3,12 +3,14 @@ import './Game.css'
 
 import { createSyncedStore } from './SyncedStore.ts';
 import { type Vec2 } from "../../shared/Util/Vec2";
-import { RenderPlayers } from "./GameRenders/PlayerRenderer.tsx";
+import { RenderPlayers, RenderPositioned } from "./GameRenders/PlayerRenderer.tsx";
 import { GameProd } from "../../shared/GameClasses/Game.ts";
 import { usePlayerControls } from "./GameControls/PlayerControls.ts";
 import { TestGame, playerInput } from "../../shared/Games/TestGame.ts"
 
 import levelRaw from "../../shared/Assets/Level.svg?raw"
+import Figure from "../../shared/Assets/Figure.svg?raw"
+
 import { loadLevel } from "../../shared/Util/Level.ts";
 import { parseSVG } from "./ParseSVG.ts";
 
@@ -21,10 +23,12 @@ function Game(props: { userName: () => string }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
 
-    const {root, layers, viewport} = loadLevel( levelRaw, parseSVG )
+    const { root, layers, viewport } = loadLevel(levelRaw, parseSVG)
+    const figure  = loadLevel(Figure, parseSVG)
+    // const figure = parseSVG(Figure)
 
     const game = TestGame(layers)
-    const { state, send, connected } = createSyncedStore(wsUrl,game); // GameOfLifeArrayState2D()(state.automaton)
+    const { state, send, connected } = createSyncedStore(wsUrl, game); // GameOfLifeArrayState2D()(state.automaton)
 
     const Level = () => layers["BG"]
 
@@ -44,11 +48,9 @@ function Game(props: { userName: () => string }): JSX.Element {
                         height={viewport.vh}
                         viewBox={viewport.viewBox}>
                         <Level />
-                        <RenderPlayers
-                            players={() => state.player}
-                            size={32}
-                            self={me}
-                        />
+                        <RenderPositioned objects={() => state.player}>
+                            {(_member, name) => <g>{figure.layers["figure"]}</g>}
+                        </RenderPositioned>
                     </svg>
                     {/* <div>
                         <RenderArrayState
