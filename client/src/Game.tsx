@@ -49,7 +49,7 @@ function Game(props: { userName: () => string }): JSX.Element {
                         viewBox={viewport.viewBox}>
                         <Level />
                         <RenderPositioned objects={() => state.player}>
-                            {(_member, name) => <g>{figure.layers["figure"]}</g>}
+                            {(_member, name) => <g classList={{ bob: true }}>{figure.layers["figure"]}</g>}
                         </RenderPositioned>
                     </svg>
                     {/* <div>
