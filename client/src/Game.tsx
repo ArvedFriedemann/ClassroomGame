@@ -140,7 +140,7 @@ function Game(props: { userName: () => string }): JSX.Element {
                         {/* <g on:interact={(e) => {console.log("Got interaction from " + e.detail.player)}} > */}
                         <Level />
                         {/* </g> */}
-                        <RenderPositioned objects={() => state.player}>
+                        <RenderPositioned objects={() => state.player} sort={(a, b) => state.player[a].pos.y - state.player[b].pos.y}>
                             {(_member, name) =>
                                 <g classList={{ flip: pointsLeft(_member()) }}>
                                     <g classList={{ bob: moves(_member()) }}
