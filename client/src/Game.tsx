@@ -3,7 +3,7 @@ import './Game.css'
 
 import { createSyncedStore } from './SyncedStore.ts';
 import { type Vec2 } from "../../shared/Util/Vec2";
-import { RenderPlayers, RenderPositioned } from "./GameRenders/PlayerRenderer.tsx";
+import { hueOf, RenderPlayers, RenderPositioned } from "./GameRenders/PlayerRenderer.tsx";
 import { GameProd } from "../../shared/GameClasses/Game.ts";
 import { usePlayerControls } from "./GameControls/PlayerControls.ts";
 import { TestGame, playerInput } from "../../shared/Games/TestGame.ts"
@@ -143,7 +143,9 @@ function Game(props: { userName: () => string }): JSX.Element {
                         <RenderPositioned objects={() => state.player}>
                             {(_member, name) =>
                                 <g classList={{ flip: pointsLeft(_member()) }}>
-                                    <g classList={{ bob: moves(_member()) }} pointer-events="none">
+                                    <g classList={{ bob: moves(_member()) }}
+                                        pointer-events="none"
+                                        style={{ "--player-color": `hsl(${hueOf(name)} 70% 55%)` }}>
                                         {asset(figure.layers["figure"])()}
                                     </g>
                                 </g>}

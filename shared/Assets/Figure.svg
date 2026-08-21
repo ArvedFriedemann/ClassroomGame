@@ -25,7 +25,7 @@
      inkscape:document-units="mm"
      showgrid="false"
      inkscape:zoom="6.3815719"
-     inkscape:cx="84.461949"
+     inkscape:cx="75.843383"
      inkscape:cy="12.536096"
      inkscape:window-width="2560"
      inkscape:window-height="1531"
@@ -42,7 +42,7 @@
      transform="translate(-0.19832009,4.1647681e-5)">
     <path
        id="path234"
-       style="fill:#f7b100;fill-opacity:1;stroke:#000000;stroke-width:1.323;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:none;stroke-dashoffset:3.56939"
+       style="stroke-dashoffset:3.56939;stroke-dasharray:none;stroke-miterlimit:10;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.323;stroke:#000000;fill-opacity:1;fill:var(--player-color);"
        d="m 0.15232784,-17.341102 c -3.05466544,-4.3e-5 -5.53097184,2.476263 -5.53095024,4.665054 0.057699,0.482063 2.16e-5,11.3530894 2.16e-5,11.3530894 0,0.73289495 0.5900216,1.322916952319 1.3229167,1.322916952319 h 8.5080083 c 0.732895,0 1.322916,-0.590022002319 1.322916,-1.322916952319 L 5.7292692,-12.676048 c -0.04597,-2.188791 -2.522276,-4.665097 -5.57694136,-4.665054 z"
        sodipodi:nodetypes="ccsssscc" />
     <path
@@ -58,7 +58,7 @@
        rx="3.532819"
        ry="2.4467888" />
     <rect
-       style="fill:#f7b100;fill-opacity:1;stroke:#000000;stroke-width:1.323;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:10;stroke-dasharray:none;stroke-dashoffset:3.56939"
+       style="stroke-dashoffset:3.56939;stroke-dasharray:none;stroke-miterlimit:10;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.323;stroke:#000000;fill-opacity:1;fill:var(--player-color);"
        id="rect1879"
        width="3.0754144"
        height="9.1667051"

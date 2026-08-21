@@ -77,10 +77,14 @@ export function Sprite(props: {
 
 // Stable, deterministic colour per player name — same student, same colour
 // on every client, without the server having to hand out palettes.
-function hueOf(name: string): number {
-    let h = 0;
-    for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
-    return h;
+export function hueOf(name: string): number {
+    let h = 2166136261;
+    for (let i = 0; i < name.length; i++) {
+        h ^= name.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 15;              // this is what mixes the last character in
+    return (h >>> 0) % 360;
 }
 
 export function PlayerMarker(props: {
