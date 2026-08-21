@@ -12,9 +12,10 @@ import levelRaw from "../../shared/Assets/Level.svg?raw"
 import Figure from "../../shared/Assets/Figure.svg?raw"
 
 import { loadLevel } from "../../shared/Util/Level.ts";
-import { parseSVG } from "./ParseSVG.ts";
+import { asset, parseSVG } from "./ParseSVG.ts";
 import { moves, pointsLeft } from "../../shared/Games/MovingPlayers.ts";
 import { useCamera } from "./GameControls/Camera.ts";
+import { useInteractionEvent } from "./GameControls/InteractionEvent.ts";
 
 // const SCALE = 32;
 const SCALE = 1;
@@ -22,21 +23,6 @@ const MIN: Vec2 = { x: 0, y: 0 };
 const MAX: Vec2 = { x: 10, y: 10 };
 
 
-declare module "solid-js" {
-    namespace JSX {
-        interface CustomEvents {
-            interact: CustomEvent<{
-                player: string;
-            }>
-        }
-    }
-}
-
-declare global {
-    interface ElementEventMap {
-        interact: CustomEvent<{ player: string }>
-    }
-}
 
 function Game(props: { userName: () => string }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -47,7 +33,7 @@ function Game(props: { userName: () => string }): JSX.Element {
     // const figure = parseSVG(Figure)
 
     const game = TestGame(layers)
-    const { state, send, connected } = createSyncedStore(wsUrl, game); // GameOfLifeArrayState2D()(state.automaton)
+    const { state, send, connected } = createSyncedStore(wsUrl, game);
 
     const Level = () => layers["BG"]
 
@@ -58,53 +44,11 @@ function Game(props: { userName: () => string }): JSX.Element {
         home: MIN,
     });
 
-    const interactionEvent = (player: string) => new CustomEvent("interact", { detail: { player }, bubbles: true })
-    const interactionEnters = (player: string) => new CustomEvent("interactEnter", { detail: { player }, bubbles: true })
-    const interactionLeaves = (player: string) => new CustomEvent("interactLeave", { detail: { player }, bubbles: true })
-
-    const toDOMCoordinates = (pos: Vec2) => {
-        const m = layers["BG"].getScreenCTM()
-        if (!m) return { x: 0, y: 0 } //TODO: might have weird behaviour
-        return new DOMPoint(pos.x, pos.y).matrixTransform(m)
-    }
-
-    onMount(() => {
-        const onKey = (ev: KeyboardEvent) => {
-            if (ev.key.toLowerCase() === " ") {
-                if (!(me() in state.player)) { return }
-                const { x, y } = toDOMCoordinates(state.player[me()].pos)
-                const elems = document.elementsFromPoint(x, y)
-                for (const e of elems) {
-                    e.dispatchEvent(interactionEvent(me()))
-                }
-            }
-        }
-        window.addEventListener("keydown", onKey)
-        onCleanup(() => window.removeEventListener("keydown", onKey))
-    })
-
-    const addInteraction = (el: Element, act: (e: CustomEvent<{ player: string }>) => void, highlightClass = "highlight") => {
-        el.addEventListener("interact", act)
-        el.addEventListener("interactEnter", () => { el.classList.add(highlightClass) })
-        el.addEventListener("interactLeave", () => { el.classList.remove(highlightClass) })
-    }
+    const addInteraction = useInteractionEvent(me, () => state.player[me()]?.pos, Level)
 
     addInteraction(layers["BG"], (e) => { console.log("Got interaction from " + e.detail.player)})
 
-    let lastElement: Element | null = null
-    createEffect(() => {
-        if (!(me() in state.player)) { return }
-        const { x, y } = toDOMCoordinates(state.player[me()].pos)
-        const newElement = document.elementFromPoint(x, y)
-        const changed = lastElement !== newElement
-        if (changed && lastElement) { lastElement.dispatchEvent(interactionLeaves(me())) }
-        if (changed && newElement) { newElement.dispatchEvent(interactionEnters(me())) }
-        lastElement = newElement
-    })
-
     const { camera, stage } = useCamera(() => 80, () => state.player[me()]?.pos ?? { x: 0, y: 0 }, () => viewport)
-
-    const asset = (source: Element) => () => source.cloneNode(true) as SVGElement
 
     return (
         <>
