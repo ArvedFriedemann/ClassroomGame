@@ -127,7 +127,9 @@ function Game(props: { userName: () => string }): JSX.Element {
         const y = clampAxis(p.y - h / 2, viewport.vy, viewport.vh, h)
         return `${x} ${y} ${w} ${h}`
     }
-    
+
+    const asset = (source: Element) => () => source.cloneNode(true) as SVGElement
+
     return (
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
@@ -142,7 +144,7 @@ function Game(props: { userName: () => string }): JSX.Element {
                             {(_member, name) =>
                                 <g classList={{ flip: pointsLeft(_member()) }}>
                                     <g classList={{ bob: moves(_member()) }} pointer-events="none">
-                                        {figure.layers["figure"]}
+                                        {asset(figure.layers["figure"])()}
                                     </g>
                                 </g>}
                         </RenderPositioned>
