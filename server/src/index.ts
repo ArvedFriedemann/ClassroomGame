@@ -30,7 +30,21 @@ await Promise.all([
     loginState.addUser('demo1', ''),
     loginState.addUser('demo2', ''),
     loginState.addUser('TestStudent'),
-    loginState.addUser('admin', 'XKC3', "teacher")
+    loginState.addUser('admin', 'XKC3', "teacher"),
+    loginState.addUser('demo3', ''),
+    loginState.addUser('demo4', ''),
+    loginState.addUser('demo5', ''),
+    loginState.addUser('demo6', ''),
+    loginState.addUser('demo7', ''),
+    loginState.addUser('demo8', ''),
+    loginState.addUser('demo9', ''),
+    loginState.addUser('demo10', ''),
+    loginState.addUser('demo11', ''),
+    loginState.addUser('demo12', ''),
+    loginState.addUser('demo13', ''),
+    loginState.addUser('demo14', ''),
+    loginState.addUser('demo15', ''),
+    loginState.addUser('demo16', ''),
 ])
 
 
@@ -113,6 +127,18 @@ const httpServer = createServer(async (req, res) => {
         res.end(JSON.stringify({ ok }))
         return
     }
+
+    if (req.method === 'POST' && req.url === '/api/admin/addUser') {
+        if (teacherOf(req) === null) { res.writeHead(403).end('forbidden'); return }
+        const { name } = await readJsonBody(req)
+        const trimmed = typeof name === 'string' ? name.trim() : ''
+        if (trimmed === '') { res.writeHead(400).end(JSON.stringify({ ok: false, reason: 'empty' })); return }
+        const ok = await loginState.addUser(trimmed)   // no pw → starts empty, student sets it
+        res.writeHead(ok ? 200 : 409, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ ok, reason: ok ? undefined : 'exists' }))
+        return
+    }
+
 
     if (req.method === 'POST' && req.url === '/api/setPW') {
         const user = userOf(req)

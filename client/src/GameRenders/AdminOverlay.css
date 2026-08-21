@@ -1,0 +1,26 @@
+.admin-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: .5rem;
+}
+.admin-row { display: flex; flex-direction: column; gap: .25rem; }
+.admin-actions { display: flex; gap: .25rem; }
+.admin-actions button { flex: 1; min-width: 0; }
+
+.admin-panel {
+    position: fixed;
+    inset: 3.5rem 1rem 1rem 1rem;
+    overflow-y: auto;
+    z-index: 10;
+    background: Canvas;
+    color: CanvasText;
+    padding: 1rem;
+    border-radius: .5rem;
+}
+
+.admin-toggle {
+    position: fixed;
+    top: .5rem;
+    right: 1rem;
+    z-index: 20;
+}

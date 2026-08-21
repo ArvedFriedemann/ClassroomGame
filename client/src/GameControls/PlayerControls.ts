@@ -45,7 +45,7 @@ export function usePlayerControls(opts: PlayerControlsOptions): void {
     let direction: Vec2 = ZERO;
 
     const sendDirection = () => {
-        if(equals(direction, ZERO)){
+        if (equals(direction, ZERO)) {
             opts.send({ type: "stop" })
         } else {
             opts.send({ type: "start", direction: direction })
@@ -54,6 +54,9 @@ export function usePlayerControls(opts: PlayerControlsOptions): void {
 
     onMount(() => {
         const onKeyDown = (e: KeyboardEvent) => {
+            const t = e.target as HTMLElement | null
+            if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return //making sure we are not running around when writing
+
             const key = e.key.toLowerCase();
             if (key in keyMap) {
                 e.preventDefault();
