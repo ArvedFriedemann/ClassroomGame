@@ -1,4 +1,4 @@
-import { createEffect, onCleanup, onMount } from "solid-js";
+import { createEffect, onCleanup, onMount, getOwner } from "solid-js";
 import type { Vec2 } from "../../../shared/Util/Vec2";
 
 declare module "solid-js" {
@@ -17,7 +17,7 @@ declare global {
     }
 }
 
-export function useInteractionEvent(me: () => string, pos: () => Vec2 | undefined, level: () => SVGGElement) {
+export function useInteractionEvent(me: () => string, pos: () => Vec2 | undefined, level: () => SVGGElement, key: string = " ") {
     const interactionEvent = (player: string) => new CustomEvent("interact", { detail: { player }, bubbles: true })
     const interactionEnters = (player: string) => new CustomEvent("interactEnter", { detail: { player }, bubbles: true })
     const interactionLeaves = (player: string) => new CustomEvent("interactLeave", { detail: { player }, bubbles: true })
@@ -30,13 +30,13 @@ export function useInteractionEvent(me: () => string, pos: () => Vec2 | undefine
 
     onMount(() => {
         const onKey = (ev: KeyboardEvent) => {
-            if (ev.key.toLowerCase() === " ") {
+            if (ev.key.toLowerCase() === key) {
                 const p = pos()
-                if(p === undefined) { return }
+                if (p === undefined) { return }
                 const { x, y } = toDOMCoordinates(p)
-                const elems = document.elementsFromPoint(x, y)
-                for (const e of elems) {
-                    e.dispatchEvent(interactionEvent(me()))
+                const elem = document.elementFromPoint(x, y)
+                if (elem) {
+                    elem.dispatchEvent(interactionEvent(me()))
                 }
             }
         }
@@ -48,7 +48,7 @@ export function useInteractionEvent(me: () => string, pos: () => Vec2 | undefine
     let lastElement: Element | null = null
     createEffect(() => {
         const p = pos()
-        if(p === undefined) { return }
+        if (p === undefined) { return }
         const { x, y } = toDOMCoordinates(p)
         const newElement = document.elementFromPoint(x, y)
         const changed = lastElement !== newElement
@@ -58,11 +58,26 @@ export function useInteractionEvent(me: () => string, pos: () => Vec2 | undefine
     })
 
 
-    const addInteraction = (el: Element, act: (e: CustomEvent<{ player: string }>) => void, highlightClass = "highlight") => {
+    const addInteraction = (
+        el: Element,
+        act: (e: CustomEvent<{ player: string }>) => void,
+        highlightClass = "highlight",
+    ) => {
+        const onEnter = () => { el.classList.add(highlightClass) }
+        const onLeave = () => { el.classList.remove(highlightClass) }
         el.addEventListener("interact", act)
-        el.addEventListener("interactEnter", () => { el.classList.add(highlightClass) })
-        el.addEventListener("interactLeave", () => { el.classList.remove(highlightClass) })
-        return el
+        el.addEventListener("interactEnter", onEnter)
+        el.addEventListener("interactLeave", onLeave)
+
+        const dispose = () => {
+            el.removeEventListener("interact", act)
+            el.removeEventListener("interactEnter", onEnter)
+            el.removeEventListener("interactLeave", onLeave)
+            el.classList.remove(highlightClass)
+            if (lastElement === el) lastElement = null
+        }
+        if (getOwner()) onCleanup(dispose)
+        return dispose
     }
 
     return addInteraction
