@@ -83,9 +83,13 @@ function Game(props: { userName: () => string }): JSX.Element {
         onCleanup(() => window.removeEventListener("keydown", onKey))
     })
 
-    layers["BG"].addEventListener("interact", (e) => { console.log("Got interaction from " + e.detail.player) })
-    layers["BG"].addEventListener("interactEnter", () => { layers["BG"].classList.add("highlight") })
-    layers["BG"].addEventListener("interactLeave", () => { layers["BG"].classList.remove("highlight") })
+    const addInteraction = (el: Element, act: (e: CustomEvent<{ player: string }>) => void, highlightClass = "highlight") => {
+        el.addEventListener("interact", act)
+        el.addEventListener("interactEnter", () => { el.classList.add(highlightClass) })
+        el.addEventListener("interactLeave", () => { el.classList.remove(highlightClass) })
+    }
+
+    addInteraction(layers["BG"], (e) => { console.log("Got interaction from " + e.detail.player)})
 
     let lastElement: Element | null = null
     createEffect(() => {
@@ -98,7 +102,7 @@ function Game(props: { userName: () => string }): JSX.Element {
         lastElement = newElement
     })
 
-    const { camera, stage } = useCamera(() => 80, () => state.player[me()]?.pos ?? {x:0, y:0}, () => viewport)
+    const { camera, stage } = useCamera(() => 80, () => state.player[me()]?.pos ?? { x: 0, y: 0 }, () => viewport)
 
     const asset = (source: Element) => () => source.cloneNode(true) as SVGElement
 
