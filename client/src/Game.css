@@ -196,3 +196,5 @@
 }
 
 .flip { transform: scaleX(-1) }
+
+.highlight { filter: brightness(1.35) }

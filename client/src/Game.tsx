@@ -20,6 +20,23 @@ const SCALE = 1;
 const MIN: Vec2 = { x: 0, y: 0 };
 const MAX: Vec2 = { x: 10, y: 10 };
 
+
+declare module "solid-js" {
+    namespace JSX {
+        interface CustomEvents {
+            interact: CustomEvent<{
+                player: string;
+            }>
+        }
+    }
+}
+
+declare global {
+    interface ElementEventMap {
+        interact: CustomEvent<{ player: string }>
+    }
+}
+
 function Game(props: { userName: () => string }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
@@ -40,6 +57,47 @@ function Game(props: { userName: () => string }): JSX.Element {
         home: MIN,
     });
 
+    const interactionEvent = (player: string) => new CustomEvent("interact", { detail: { player }, bubbles: true })
+    const interactionEnters = (player: string) => new CustomEvent("interactEnter", { detail: { player }, bubbles: true })
+    const interactionLeaves = (player: string) => new CustomEvent("interactLeave", { detail: { player }, bubbles: true })
+
+    const toDOMCoordinates = (pos: Vec2) => {
+        const m = layers["BG"].getScreenCTM()
+        if (!m) return { x: 0, y: 0 } //TODO: might have weird behaviour
+        const p = state.player[me()].pos
+        return new DOMPoint(p.x, p.y).matrixTransform(m)
+    }
+
+    onMount(() => {
+        const onKey = (ev: KeyboardEvent) => {
+            if (ev.key.toLowerCase() === " ") {
+                if (!(me() in state.player)) { return }
+                const { x, y } = toDOMCoordinates(state.player[me()].pos)
+                const elems = document.elementsFromPoint(x, y)
+                for (const e of elems) {
+                    e.dispatchEvent(interactionEvent(me()))
+                }
+            }
+        }
+        window.addEventListener("keydown", onKey)
+        onCleanup(() => window.removeEventListener("keydown", onKey))
+    })
+
+    layers["BG"].addEventListener("interact", (e) => { console.log("Got interaction from " + e.detail.player) })
+    layers["BG"].addEventListener("interactEnter", () => { layers["BG"].classList.add("highlight") })
+    layers["BG"].addEventListener("interactLeave", () => { layers["BG"].classList.remove("highlight") })
+
+    let lastElement: Element | null = null
+    createEffect(() => {
+        if (!(me() in state.player)) { return }
+        const { x, y } = toDOMCoordinates(state.player[me()].pos)
+        const newElement = document.elementFromPoint(x, y)
+        const changed = lastElement !== newElement
+        if (changed && lastElement) { lastElement.dispatchEvent(interactionLeaves(me())) }
+        if (changed && newElement) { newElement.dispatchEvent(interactionEnters(me())) }
+        lastElement = newElement
+    })
+
     return (
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
@@ -48,11 +106,13 @@ function Game(props: { userName: () => string }): JSX.Element {
                         width={viewport.vw}
                         height={viewport.vh}
                         viewBox={viewport.viewBox}>
+                        {/* <g on:interact={(e) => {console.log("Got interaction from " + e.detail.player)}} > */}
                         <Level />
+                        {/* </g> */}
                         <RenderPositioned objects={() => state.player}>
                             {(_member, name) =>
                                 <g classList={{ flip: pointsLeft(_member()) }}>
-                                    <g classList={{ bob: moves(_member()) }}>
+                                    <g classList={{ bob: moves(_member()) }} pointer-events="none">
                                         {figure.layers["figure"]}
                                     </g>
                                 </g>}
