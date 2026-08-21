@@ -1,4 +1,4 @@
-import { Show, onMount, onCleanup, createEffect, type JSX } from "solid-js";
+import { Show, onMount, onCleanup, createEffect, type JSX, createSignal } from "solid-js";
 import './Game.css'
 
 import { createSyncedStore } from './SyncedStore.ts';
@@ -97,14 +97,44 @@ function Game(props: { userName: () => string }): JSX.Element {
         lastElement = newElement
     })
 
+    const [box, setBox] = createSignal({ w: 16, h: 9 })
+
+    const stage = (el: HTMLElement) => {
+        const ro = new ResizeObserver(([e]) => setBox({ w: e.contentRect.width, h: e.contentRect.height }))
+        ro.observe(el)
+        onCleanup(() => ro.disconnect())
+    }
+
+    const VIEW_H = 80    // game units visible vertically — this is your zoom
+
+    const clampAxis = (want: number, lo: number, span: number, size: number) =>
+        size >= span
+            ? lo + (span - size) / 2                       // view exceeds level: centre it
+            : Math.min(Math.max(want, lo), lo + span - size)
+
+    const camera = () => {
+        const p = state.player[me()]?.pos
+            ?? { x: viewport.vx + viewport.vw / 2, y: viewport.vy + viewport.vh / 2 }
+        const { w: cw, h: ch } = box()
+
+        let h = VIEW_H
+        let w = h * (cw / ch)
+
+        // don't let the view be wider than the level unless it has to be
+        if (w > viewport.vw) { w = viewport.vw; h = w * (ch / cw) }
+
+        const x = clampAxis(p.x - w / 2, viewport.vx, viewport.vw, w)
+        const y = clampAxis(p.y - h / 2, viewport.vy, viewport.vh, h)
+        return `${x} ${y} ${w} ${h}`
+    }
+    
     return (
         <>
             <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
-                <div style={{ position: "relative", width: "fit-content" }}>
+                <div class="stage" ref={stage}>
                     <svg
-                        width={viewport.vw}
-                        height={viewport.vh}
-                        viewBox={viewport.viewBox}>
+                        preserveAspectRatio="xMidYMid meet"
+                        viewBox={camera()}>
                         {/* <g on:interact={(e) => {console.log("Got interaction from " + e.detail.player)}} > */}
                         <Level />
                         {/* </g> */}

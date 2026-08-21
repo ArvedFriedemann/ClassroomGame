@@ -1,57 +1,29 @@
-body {
-    margin: 0;
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f3f4f6;
-    font-family: system-ui, -apple-system, sans-serif;
-}
-
-form {
-    background: white;
-    padding: 2.5rem 2rem;
-    border-radius: 10px;
-    border: 1px solid #e5e7eb;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    width: 280px;
-}
-
-form input {
-    padding: 0.7rem 1rem;
-    border: 1px solid #d1d5db;
-    border-radius: 6px;
-    font-size: 1rem;
-    outline: none;
-    transition: border-color 0.15s ease;
-}
-
-form input:focus {
-    border-color: #9ca3af;
-}
-
-button {
-    padding: 0.7rem;
-    border: none;
-    border-radius: 6px;
-    background: #374151;
-    color: white;
-    font-size: 1rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background 0.15s ease;
-}
-
-button:hover {
-    background: #1f2937;
-}
+/* Login screen and the logged-in header. Controls themselves live in index.css. */
 
 .flex-container {
+    flex: 1;                    /* take the whole page while logging in */
     display: flex;
     flex-wrap: wrap;
-    gap: 1rem;
+    align-content: center;
     justify-content: center;
+    gap: 0.75rem;
+    padding: 2rem;
+}
+
+.flex-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 190px;
+}
+
+/* optional: <div class="topbar">Hallo … <button>Logout</button></div> */
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: #fff;
 }
