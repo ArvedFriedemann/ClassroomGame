@@ -3,19 +3,9 @@ import { readFile } from 'fs/promises';
 import path from 'path';
 
 import { LoginState } from './LoginState';
-import { encrypt } from './PWEncrypt';
 
 import { createSyncedStore } from './SyncedStore.ts';
-import type { GameState, ClientMsg } from '../../shared/types';
-import { GameOfLife, GameOfLifeArrayState2D } from '../../shared/Games/GameOfLife.ts'
-import { MovingPlayerGame, MovingPlayerMsg, MovingPlayerState, MultiplayerState } from '../../shared/Games/MovingPlayers.ts'
-import { ArrayState2D, State2D } from '../../shared/GameClasses/ArrayState2D.ts';
-import { GameProd } from '../../shared/GameClasses/Game.ts';
-import { polygonEnvironment } from '../../shared/Util/Polygons.ts'
-import { parsePolygons } from '../../shared/Util/SVGPolygons.ts'
 
-import { DOMParser } from "linkedom";
-// import levelRaw from "../../shared/Assets/Level.svg?raw"
 import { readFileSync } from "node:fs";
 import { playerJoined, playerLeft, TestGame } from '../../shared/Games/TestGame.ts';
 import { parseSVG } from './ParseSVG.ts';
@@ -35,10 +25,13 @@ const MIME_TYPES: Record<string, string> = {
 
 
 const loginState = new LoginState();
-// demo user so you can test end-to-end
-loginState.addUser('demo1', '')
-loginState.addUser('demo2', '')
-loginState.addUser('admin', 'XKC3', "teacher")
+
+await Promise.all([
+    loginState.addUser('demo1', ''),
+    loginState.addUser('demo2', ''),
+    loginState.addUser('TestStudent'),
+    loginState.addUser('admin', 'XKC3', "teacher")
+])
 
 
 const userOf = (req: IncomingMessage) =>
@@ -99,6 +92,7 @@ const httpServer = createServer(async (req, res) => {
             userName: user,
             role: user === null ? null : loginState.roleOf(user),
             userNames: user === null ? loginState.UserNames("student") : [],
+            mustSetPassword: user !== null && loginState.needsPassword(user),
         }))
         return;
     }
@@ -110,12 +104,22 @@ const httpServer = createServer(async (req, res) => {
         return
     }
 
-    if (req.method === 'POST' && req.url === '/api/admin/resetPW') {
+    if (req.method === 'POST' && req.url === '/api/admin/clearPW') {
         if (teacherOf(req) === null) { res.writeHead(403).end('forbidden'); return }
-        const { name, pw } = await readJsonBody(req)
-        const ok = await loginState.setPassword(name, pw)
-        if (ok) synchedStore.disconnectUser(name)   // kick the old socket too
+        const { name } = await readJsonBody(req)
+        const ok = loginState.clearPassword(name)
+        if (ok) synchedStore.disconnectUser(name)
         res.writeHead(ok ? 200 : 404, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ ok }))
+        return
+    }
+
+    if (req.method === 'POST' && req.url === '/api/setPW') {
+        const user = userOf(req)
+        if (user === null) { res.writeHead(401).end('not logged in'); return }
+        const { pw } = await readJsonBody(req)
+        const ok = await loginState.setPassword(user, pw)
+        res.writeHead(ok ? 200 : 400, { 'Content-Type': 'application/json' })
         res.end(JSON.stringify({ ok }))
         return
     }

@@ -8,26 +8,36 @@ export type UserName = string
 export type SessionToken = string
 
 export class LoginState {
-    private users: { [name: string]: { pw: string, role: Role, sessionToken: SessionToken | null } } = {};
+    private users: { [name: string]: { pw: string | null, role: Role, sessionToken: SessionToken | null } } = {};
     private tokenToId: { [token: string]: UserName } = {};
 
-    public async addUser(name: string, pw: string, role: Role = "student"): Promise<boolean> {
+    public async addUser(name: string, pw: string | null = null, role: Role = "student"): Promise<boolean> {
         if (name in this.users) return false
-        this.users[name] = { pw: await encrypt(pw), role, sessionToken: null }
+        this.users[name] = { pw: pw === null ? null : await encrypt(pw), role, sessionToken: null }
         return true
     }
 
     public async setPassword(name: UserName, pw: string): Promise<boolean> {
-        if (!(name in this.users)) return false
+        if (!(name in this.users) || pw === "") return false
         this.users[name].pw = await encrypt(pw)
-        this.logout(name)          // old session dies with the old password
         return true
     }
 
+    public clearPassword(name: UserName): boolean {
+        if (!(name in this.users)) return false
+        this.users[name].pw = null
+        this.logout(name)
+        return true
+    }
+
+    public needsPassword(name: UserName): boolean {
+        return this.users[name]?.pw === null
+    }
+
     public async login(name: UserName, pw: string): Promise<SessionToken | null> {
-        if (!(name in this.users)) { return null }
-        const same = await compare(pw, this.users[name].pw)
-        if (!same) return null
+        const u = this.users[name]
+        if (!u) return null
+        if (u.pw !== null && !(await compare(pw, u.pw))) return null
 
         const oldToken = this.users[name].sessionToken
         if (oldToken) delete this.tokenToId[oldToken] // kill the previous session

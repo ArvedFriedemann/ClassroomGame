@@ -8,6 +8,7 @@ function App() {
     const [userNames, setUserNames] = createSignal<string[]>([])
     const [currUserName, setCurrUserName] = createSignal<string>("Unbekannt")
     const [role, setRole] = createSignal<string | null>(null)
+    const [mustSet, setMustSet] = createSignal(false)
 
     const refresh = async () => {
         const jsn = await (await fetch('/api/me', { credentials: 'include' })).json()
@@ -16,6 +17,7 @@ function App() {
             setRole(jsn.role)
             setUserNames(jsn.userNames)
             setLoggedIn(jsn.userName !== null)   // last: this one mounts the game
+            setMustSet(jsn.mustSetPassword === true)
         })
     }
     onMount(refresh)
@@ -72,10 +74,34 @@ function App() {
         );
     }
 
+    function SetPasswordScreen() {
+        let pwRef!: HTMLInputElement, confirmRef!: HTMLInputElement
+        const [err, setErr] = createSignal("")
+        const submit = async () => {
+            if (pwRef.value === "") { setErr("Bitte ein Passwort eingeben."); return }
+            if (pwRef.value !== confirmRef.value) { setErr("Die Passwörter stimmen nicht überein."); return }
+            const res = await fetch('/api/setPW', {
+                method: 'POST', credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pw: pwRef.value }),
+            })
+            if (res.ok) { await refresh() } else { setErr("Hat nicht geklappt.") }
+        }
+        return (
+            <form class="flex-container" onSubmit={e => { e.preventDefault(); submit() }}>
+                <p>Wähle ein Passwort. Merke es dir — sonst muss es zurückgesetzt werden.</p>
+                <input ref={pwRef} type="password" placeholder="neues Passwort" />
+                <input ref={confirmRef} type="password" placeholder="wiederholen" />
+                <button type="submit">Speichern</button>
+                <p>{err()}</p>
+            </form>
+        )
+    }
+
     return (
-        <Show when={loggedIn() !== null} fallback={<p>Loading…</p>}>
-            <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
-                <div>Hallo {currUserName()}! <button type="button" onclick={logout}>Logout</button></div>
+        <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
+            <div>Hallo {currUserName()}! <button type="button" onclick={logout}>Logout</button></div>
+            <Show when={!mustSet()} fallback={<SetPasswordScreen />}>
                 <Show when={role() === "teacher"} fallback={<Game userName={currUserName} />}>
                     <AdminOverlay><Game userName={currUserName} /></AdminOverlay>
                 </Show>

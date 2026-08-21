@@ -12,12 +12,12 @@ export function AdminOverlay(props: { children: JSX.Element }): JSX.Element {
 
     const toggle = () => { const next = !open(); setOpen(next); if (next) load(); };
 
-    const resetPW = async (name: string, pw: string) => {
-        const res = await fetch('/api/admin/resetPW', {
+    const clearPW = async (name: string) => {
+        const res = await fetch('/api/admin/clearPW', {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ name, pw }),
+            body: JSON.stringify({ name }),
         });
         setStatus(res.ok ? `${name}: neues Passwort gesetzt` : `${name}: fehlgeschlagen`);
     };
@@ -29,16 +29,14 @@ export function AdminOverlay(props: { children: JSX.Element }): JSX.Element {
             <Show when={open()}>
                 <div class="admin-panel">
                     <h3>Passwörter</h3>
-                    <For each={users()}>{name => {
-                        let pwRef!: HTMLInputElement;
-                        return (
-                            <form onSubmit={e => { e.preventDefault(); resetPW(name, pwRef.value); pwRef.value = ""; }}>
-                                <span>{name}</span>
-                                <input ref={pwRef} placeholder="neues Passwort" />
-                                <button type="submit">Setzen</button>
-                            </form>
-                        );
-                    }}</For>
+                    <For each={users()}>{name => (
+                        <div>
+                            <span>{name}</span>
+                            <button onclick={() => { if (confirm(`Passwort von ${name} löschen?`)) clearPW(name) }}>
+                                Zurücksetzen
+                            </button>
+                        </div>
+                    )}</For>
                     <p>{status()}</p>
                 </div>
             </Show>
