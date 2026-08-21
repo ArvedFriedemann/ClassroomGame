@@ -1,5 +1,5 @@
 import { onMount, onCleanup, createEffect } from "solid-js";
-import { add, normalise, type Vec2 } from "../../../shared/Util/Vec2";
+import { add, equals, normalise, sub, type Vec2 } from "../../../shared/Util/Vec2";
 import { type MovingPlayerMsg } from "../../../shared/Games/MovingPlayers.ts";
 
 const ZERO: Vec2 = { x: 0, y: 0 };
@@ -42,27 +42,15 @@ export function usePlayerControls(opts: PlayerControlsOptions): void {
     // that releasing W while ArrowUp is still held doesn't stop the player.
     const pressed = new Set<string>();
     // Last direction the server was told about, to avoid resending on every event.
-    let sent: Vec2 = ZERO;
+    let direction: Vec2 = ZERO;
 
-    const heldDirection = (): Vec2 =>
-        [...pressed].map(k => keyMap[k]).reduce(add, ZERO);
-
-    const sync = () => {
-        const direction = heldDirection();
-        if (same(direction, sent)) return;
-        sent = direction;
-        opts.send(isZero(direction)
-            ? { type: "stop" }
-            : { type: "start", direction: normalise(direction) });
-    };
-
-    // now done serverside
-    // // userName is still empty during onMount, so connect waits for it.
-    // // Re-sending is harmless: the server ignores a connect for a known player.
-    // createEffect(() => {
-    //     const name = opts.player();
-    //     if (name) opts.send({ type: "connect", player: name });
-    // });
+    const sendDirection = () => {
+        if(equals(direction, ZERO)){
+            opts.send({ type: "stop" })
+        } else {
+            opts.send({ type: "start", direction: direction })
+        }
+    }
 
     onMount(() => {
         const onKeyDown = (e: KeyboardEvent) => {
@@ -71,24 +59,34 @@ export function usePlayerControls(opts: PlayerControlsOptions): void {
                 e.preventDefault();
                 if (e.repeat) return;
                 pressed.add(key);
-                sync();
+                const newDir = add(direction, keyMap[key])
+                if (!equals(direction, newDir)) {
+                    direction = newDir
+                }
+                sendDirection()
             } else if (homeKey !== null && key === homeKey) {
                 opts.send({ type: "teleport", position: home });
-                // teleport clears velocity server-side; resend whatever is still held
-                sent = ZERO;
-                sync();
             }
         };
 
         const onKeyUp = (e: KeyboardEvent) => {
-            if (pressed.delete(e.key.toLowerCase())) sync();
+            const key = e.key.toLowerCase()
+
+            if (pressed.delete(key)) {
+                direction = sub(direction, keyMap[key])
+                sendDirection()
+            }
+            if (pressed.size === 0) { //safety mechanism
+                direction = ZERO
+                sendDirection()
+            }
         };
 
         // Losing focus swallows the keyup, which would leave the player running.
         const releaseAll = () => {
             if (pressed.size === 0) return;
             pressed.clear();
-            sync();
+            opts.send({ type: "stop" })
         };
 
         window.addEventListener("keydown", onKeyDown);

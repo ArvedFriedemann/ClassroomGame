@@ -13,6 +13,7 @@ import Figure from "../../shared/Assets/Figure.svg?raw"
 
 import { loadLevel } from "../../shared/Util/Level.ts";
 import { parseSVG } from "./ParseSVG.ts";
+import { moves, pointsLeft } from "../../shared/Games/MovingPlayers.ts";
 
 // const SCALE = 32;
 const SCALE = 1;
@@ -24,7 +25,7 @@ function Game(props: { userName: () => string }): JSX.Element {
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
 
     const { root, layers, viewport } = loadLevel(levelRaw, parseSVG)
-    const figure  = loadLevel(Figure, parseSVG)
+    const figure = loadLevel(Figure, parseSVG)
     // const figure = parseSVG(Figure)
 
     const game = TestGame(layers)
@@ -49,7 +50,12 @@ function Game(props: { userName: () => string }): JSX.Element {
                         viewBox={viewport.viewBox}>
                         <Level />
                         <RenderPositioned objects={() => state.player}>
-                            {(_member, name) => <g classList={{ bob: true }}>{figure.layers["figure"]}</g>}
+                            {(_member, name) =>
+                                <g classList={{ flip: pointsLeft(_member()) }}>
+                                    <g classList={{ bob: moves(_member()) }}>
+                                        {figure.layers["figure"]}
+                                    </g>
+                                </g>}
                         </RenderPositioned>
                     </svg>
                     {/* <div>
