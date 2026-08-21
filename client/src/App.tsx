@@ -1,20 +1,24 @@
-import { createSignal, onMount, Show } from "solid-js";
-import { For } from "solid-js";
+import { createSignal, onMount, Show, For, batch } from "solid-js";
 import Game from "./Game";
 import './App.css'
+import { AdminOverlay } from "./GameRenders/AdminOverlay";
 
 function App() {
     const [loggedIn, setLoggedIn] = createSignal<boolean | null>(null); // null = still checking
     const [userNames, setUserNames] = createSignal<string[]>([])
     const [currUserName, setCurrUserName] = createSignal<string>("Unbekannt")
+    const [role, setRole] = createSignal<string | null>(null)
 
-    onMount(async () => {
-        const res = await fetch('/api/me', { credentials: 'include' });
-        const jsn = await res.json()
-        setLoggedIn(jsn.userName !== null)
-        setCurrUserName(jsn.userName)
-        setUserNames(jsn.userNames)
-    });
+    const refresh = async () => {
+        const jsn = await (await fetch('/api/me', { credentials: 'include' })).json()
+        batch(() => {
+            setCurrUserName(jsn.userName ?? "Unbekannt")
+            setRole(jsn.role)
+            setUserNames(jsn.userNames)
+            setLoggedIn(jsn.userName !== null)   // last: this one mounts the game
+        })
+    }
+    onMount(refresh)
 
     const login = async (name: string, pw: string) => {
         const res = await fetch('/api/login', {
@@ -23,19 +27,16 @@ function App() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, pw }),
         });
-        setLoggedIn(res.ok);
-        if (res.ok) { setCurrUserName(name) }
+        if (res.ok) { await refresh() } else { setLoggedIn(false) }
     };
 
     const logout = async () => {
-        // const res = 
         await fetch('/api/logout', {
             method: 'POST',
             credentials: 'include',
             headers: { 'Content-Type': 'application/json' }
         });
-        setLoggedIn(false)
-        setCurrUserName("Unbekannt")
+        await refresh()   // repopulates userNames for the login screen
     }
 
     function LoginScreen(props: { onLogin: (name: string, pw: string) => void }) {
@@ -74,12 +75,13 @@ function App() {
     return (
         <Show when={loggedIn() !== null} fallback={<p>Loading…</p>}>
             <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
-                <div>Hallo {currUserName()}! <button type="button" onclick={logout}>Logout</button> </div>
-                <Game userName={currUserName} />
+                <div>Hallo {currUserName()}! <button type="button" onclick={logout}>Logout</button></div>
+                <Show when={role() === "teacher"} fallback={<Game userName={currUserName} />}>
+                    <AdminOverlay><Game userName={currUserName} /></AdminOverlay>
+                </Show>
             </Show>
         </Show>
     );
 }
-
 
 export default App;

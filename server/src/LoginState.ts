@@ -1,24 +1,31 @@
-import { compare } from "bcrypt"
 import { randomBytes } from "crypto";
+import { hash, compare } from "bcrypt"
+import { encrypt } from "./PWEncrypt";
+
+export type Role = "student" | "teacher"
+
 export type UserName = string
 export type SessionToken = string
 
 export class LoginState {
-    private users: { [name: string]: { pw: string, sessionToken: SessionToken | null } } = {};
+    private users: { [name: string]: { pw: string, role: Role, sessionToken: SessionToken | null } } = {};
     private tokenToId: { [token: string]: UserName } = {};
 
-    public addUser(name: string, pw: string): boolean {
-        if (name in this.users) { return false }
-        this.users[name] = { pw: pw, sessionToken: null }
+    public async addUser(name: string, pw: string, role: Role = "student"): Promise<boolean> {
+        if (name in this.users) return false
+        this.users[name] = { pw: await encrypt(pw), role, sessionToken: null }
         return true
     }
 
-    public UserNames(): string[] {
-        return Object.keys(this.users).toSorted()
+    public async setPassword(name: UserName, pw: string): Promise<boolean> {
+        if (!(name in this.users)) return false
+        this.users[name].pw = await encrypt(pw)
+        this.logout(name)          // old session dies with the old password
+        return true
     }
 
     public async login(name: UserName, pw: string): Promise<SessionToken | null> {
-        if(!(name in this.users)) { return null }
+        if (!(name in this.users)) { return null }
         const same = await compare(pw, this.users[name].pw)
         if (!same) return null
 
@@ -31,12 +38,21 @@ export class LoginState {
         return token
     }
 
+    public roleOf(name: UserName): Role | null {
+        return name in this.users ? this.users[name].role : null
+    }
+
+    public UserNames(role?: Role): string[] {
+        return Object.keys(this.users)
+            .filter(n => role === undefined || this.users[n].role === role)
+            .toSorted()
+    }
+
     public logout(name: UserName) {
-        if(name in this.users){
-            if(this.users[name].sessionToken !== null) {
-                delete this.tokenToId[this.users[name].sessionToken]
-            }
-        }
+        const u = this.users[name]
+        if (!u || u.sessionToken === null) return
+        delete this.tokenToId[u.sessionToken]
+        u.sessionToken = null
     }
 
     public getUserFromToken(token: SessionToken): UserName | null {

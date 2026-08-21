@@ -20,6 +20,7 @@ import { readFileSync } from "node:fs";
 import { playerJoined, playerLeft, TestGame } from '../../shared/Games/TestGame.ts';
 import { parseSVG } from './ParseSVG.ts';
 import { loadLevel } from '../../shared/Util/Level.ts';
+import { IncomingMessage } from 'node:http';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -35,9 +36,18 @@ const MIME_TYPES: Record<string, string> = {
 
 const loginState = new LoginState();
 // demo user so you can test end-to-end
-encrypt('').then(pw => loginState.addUser('demo1', pw));
-encrypt('').then(pw => loginState.addUser('demo2', pw));
-encrypt('XKC3').then(pw => loginState.addUser('admin', pw));
+loginState.addUser('demo1', '')
+loginState.addUser('demo2', '')
+loginState.addUser('admin', 'XKC3', "teacher")
+
+
+const userOf = (req: IncomingMessage) =>
+    loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
+
+const teacherOf = (req: IncomingMessage) => {
+    const u = userOf(req)
+    return u !== null && loginState.roleOf(u) === "teacher" ? u : null
+}
 
 function parseCookies(header?: string): Record<string, string> {
     const out: Record<string, string> = {};
@@ -74,8 +84,8 @@ const httpServer = createServer(async (req, res) => {
 
     if (req.method === 'POST' && req.url === '/api/logout') {
         const user = loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '');
-        if (user !== null) { 
-            loginState.logout(user) 
+        if (user !== null) {
+            loginState.logout(user)
             synchedStore.disconnectUser(user)
         }
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -84,10 +94,30 @@ const httpServer = createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && req.url === '/api/me') {
-        const user = loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '');
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ userName: user, userNames: user === null ? loginState.UserNames().filter(name => name !== "admin") : [] }));
+        const user = userOf(req)
+        res.end(JSON.stringify({
+            userName: user,
+            role: user === null ? null : loginState.roleOf(user),
+            userNames: user === null ? loginState.UserNames("student") : [],
+        }))
         return;
+    }
+
+    if (req.method === 'GET' && req.url === '/api/admin/users') {
+        if (teacherOf(req) === null) { res.writeHead(403).end('forbidden'); return }
+        res.writeHead(200, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ users: loginState.UserNames("student") }))
+        return
+    }
+
+    if (req.method === 'POST' && req.url === '/api/admin/resetPW') {
+        if (teacherOf(req) === null) { res.writeHead(403).end('forbidden'); return }
+        const { name, pw } = await readJsonBody(req)
+        const ok = await loginState.setPassword(name, pw)
+        if (ok) synchedStore.disconnectUser(name)   // kick the old socket too
+        res.writeHead(ok ? 200 : 404, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ ok }))
+        return
     }
 
     try {
@@ -117,7 +147,7 @@ const httpServer = createServer(async (req, res) => {
 // );
 
 const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
-const synchedStore = createSyncedStore(httpServer, TestGame(level.layers) ,
+const synchedStore = createSyncedStore(httpServer, TestGame(level.layers),
     playerJoined,
     playerLeft,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
