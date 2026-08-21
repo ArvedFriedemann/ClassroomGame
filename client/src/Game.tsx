@@ -64,8 +64,7 @@ function Game(props: { userName: () => string }): JSX.Element {
     const toDOMCoordinates = (pos: Vec2) => {
         const m = layers["BG"].getScreenCTM()
         if (!m) return { x: 0, y: 0 } //TODO: might have weird behaviour
-        const p = state.player[me()].pos
-        return new DOMPoint(p.x, p.y).matrixTransform(m)
+        return new DOMPoint(pos.x, pos.y).matrixTransform(m)
     }
 
     onMount(() => {
