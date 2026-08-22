@@ -8,18 +8,14 @@
   "scripts": {
     "dev": "npm run build -w client && npm run dev -w server",
     "build": "npm run build -w client && npm run build -w server",
-    "start": "npm run start -w server",
+    "start": "tsx ./server/src/index.ts",
     "loadtest": "tsx ./server/src/tools/loadtest.ts"
   },
   "devDependencies": {
-    "@types/bcrypt": "^6.0.0",
     "@types/node": "^26.2.0",
     "@types/ws": "^8.18.1",
     "concurrently": "^9.0.0"
   },
   "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "crypto": "^1.0.1",
-    "linkedom": "^0.18.13"
   }
 }
