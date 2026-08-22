@@ -11,6 +11,7 @@ import { playerJoined, playerLeft, TestGame } from '../../shared/Games/TestGame.
 import { parseSVG } from './ParseSVG.ts';
 import { loadLevel } from '../../shared/Util/Level.ts';
 import { IncomingMessage } from 'node:http';
+import { debouncedSaver, loadJSON } from './Persist.ts';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -23,8 +24,11 @@ const MIME_TYPES: Record<string, string> = {
     '.json': 'application/json',
 };
 
-
-const loginState = new LoginState();
+const DATAPATH = path.join(import.meta.dirname, "../PersistentState");
+const USERS_FILE = path.join(DATAPATH, "users.json");
+const saveUsers = debouncedSaver(USERS_FILE, () => loginState.toJSON());
+const loginState = new LoginState(saveUsers);
+loginState.loadJSON(await loadJSON(USERS_FILE, {}));
 
 await Promise.all([
     loginState.addUser('demo1', ''),

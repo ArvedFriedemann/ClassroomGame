@@ -1,0 +1,92 @@
+{
+  "TestStudent": {
+    "pw": null,
+    "role": "student",
+    "banned": false
+  },
+  "demo3": {
+    "pw": "$2b$12$KXtgYESV3e5kx9s5sXRNGezH7UiluAkHK75auJ5vrZrv1z52hH9NK",
+    "role": "student",
+    "banned": false
+  },
+  "demo1": {
+    "pw": "$2b$12$f80ZqCzK2ZytTykRktnXb.uJbXPRO2CvgqgAuEhXNJbC2vmR0jND2",
+    "role": "student",
+    "banned": false
+  },
+  "demo2": {
+    "pw": "$2b$12$VYYI0DIhP04TEi/fHwX2aesdPam.OoNiKhPUxTLiWqZ0TZc9g2gdS",
+    "role": "student",
+    "banned": false
+  },
+  "admin": {
+    "pw": "$2b$12$YWUaDRIosVOMcp4sj7OEYeqH2Lqdys8CyIbVLBeV6PfxJMtrat1xK",
+    "role": "teacher",
+    "banned": false
+  },
+  "demo6": {
+    "pw": "$2b$12$pFdBtL044ZqBvQ9IKADFKe3.wGDgRGzHhAERrtfDBVcUzTwifszcy",
+    "role": "student",
+    "banned": false
+  },
+  "demo4": {
+    "pw": "$2b$12$MXUR3YPuqRoc50C/RU3ldO/aqAFBE5CmEp6fQncOxlxfHLF5lyC7m",
+    "role": "student",
+    "banned": false
+  },
+  "demo7": {
+    "pw": "$2b$12$..rB54GYZ/gzhYi2VJmxkeRK1FHn/IBy2iIboVOgoAPrAOtj0V.Iq",
+    "role": "student",
+    "banned": false
+  },
+  "demo5": {
+    "pw": "$2b$12$Fzdxm.gQYj5yq.gKdZuUxOVizxnejkzzlPUhZVeBPVSuBUkSYEASu",
+    "role": "student",
+    "banned": false
+  },
+  "demo8": {
+    "pw": "$2b$12$ymLB5919xNlmKIqdgTAoA.I7JaaMWG8jMDxD6qjsQp2ejLUhsA8j.",
+    "role": "student",
+    "banned": false
+  },
+  "demo9": {
+    "pw": "$2b$12$oN66w0Yp87iC5ewp2J7UkOk8t2MysD4tnvBi5bEe8GdeC2wihaPgW",
+    "role": "student",
+    "banned": false
+  },
+  "demo10": {
+    "pw": "$2b$12$f40sNQfe0W.EcCMMt3FeJeEi5FLLu11Tmfo4/DZqEyQZ22csl4bAm",
+    "role": "student",
+    "banned": false
+  },
+  "demo11": {
+    "pw": "$2b$12$x5rLYdnY99k0XLcPVTcL2eEQct.1RFKsrCS1hDBsuVYzd9sDPct3a",
+    "role": "student",
+    "banned": false
+  },
+  "demo14": {
+    "pw": "$2b$12$sqWBkKLP1QyPbV1B6mSFM.kJGIBvr2KAgaTTxjjWwoWYqoXaO99sm",
+    "role": "student",
+    "banned": false
+  },
+  "demo13": {
+    "pw": "$2b$12$7pSmygGpGSVlQ5TTQLy5ceIQiGVIJ3WMJO47OKTB7H6L8PqKvOXpq",
+    "role": "student",
+    "banned": false
+  },
+  "demo15": {
+    "pw": "$2b$12$NT52o8ZLTbCgHordVEJ5XeXjw.1157M.rTF.ccnmYPZ8XDqGncrRW",
+    "role": "student",
+    "banned": false
+  },
+  "demo16": {
+    "pw": "$2b$12$DoYXu98CKIG6aXIuCGZ/sO/2tbdgoH8zl9qNcSHevTNZM3h34R6Zu",
+    "role": "student",
+    "banned": false
+  },
+  "demo12": {
+    "pw": "$2b$12$jodDhk7PB.keDL.EkR4CqOVcKA6SoT.B3IBBNKaKevl5EzW7CI.0e",
+    "role": "student",
+    "banned": false
+  }
+}

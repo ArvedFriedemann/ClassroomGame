@@ -7,19 +7,25 @@ export type Role = "student" | "teacher"
 export type UserName = string
 export type SessionToken = string
 
+type UserRecord = { pw: string | null, role: Role, banned: boolean }
+
 export class LoginState {
     private users: { [name: string]: { pw: string | null, role: Role, sessionToken: SessionToken | null, banned: boolean } } = {};
     private tokenToId: { [token: string]: UserName } = {};
 
+    constructor(private onChange: () => void = () => {}) {}
+
     public async addUser(name: string, pw: string | null = null, role: Role = "student", banned = false): Promise<boolean> {
         if (name in this.users) return false
         this.users[name] = { pw: pw === null ? null : await encrypt(pw), role, sessionToken: null, banned }
+        this.onChange()
         return true
     }
 
     public async setPassword(name: UserName, pw: string): Promise<boolean> {
         if (!(name in this.users) || pw === "") return false
         this.users[name].pw = await encrypt(pw)
+        this.onChange()
         return true
     }
 
@@ -27,6 +33,7 @@ export class LoginState {
         if (!(name in this.users)) return false
         this.users[name].pw = null
         this.logout(name)
+        this.onChange()
         return true
     }
 
@@ -38,12 +45,14 @@ export class LoginState {
         if (!(name in this.users)) return false
         this.logout(name)
         this.users[name].banned = true
+        this.onChange()
         return true
     }
 
     public unban(name: UserName): boolean {
         if (!(name in this.users)) return false
         this.users[name].banned = false
+        this.onChange()
         return true
     }
 
@@ -91,5 +100,19 @@ export class LoginState {
 
     public getUserFromToken(token: SessionToken): UserName | null {
         return token in this.tokenToId ? this.tokenToId[token] : null;
+    }
+
+    public toJSON(): { [name: string]: UserRecord } {
+        return Object.fromEntries(
+            Object.entries(this.users).map(([n, u]) => [n, { pw: u.pw, role: u.role, banned: u.banned }])
+        )
+    }
+
+    public loadJSON(data: { [name: string]: UserRecord }): void {
+        this.users = {}
+        this.tokenToId = {}
+        for (const [n, u] of Object.entries(data)) {
+            this.users[n] = { pw: u.pw, role: u.role, sessionToken: null, banned: u.banned }
+        }
     }
 }
