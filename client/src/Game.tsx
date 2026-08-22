@@ -46,9 +46,10 @@ function Game(props: { userName: () => string }): JSX.Element {
 
     const addInteraction = useInteractionEvent(me, () => state.player[me()]?.pos, Level)
 
-    addInteraction(layers["BG"], (e) => { console.log("Got interaction from " + e.detail.player)})
+    addInteraction(layers["BG"], (e) => { console.log("Got interaction from " + e.detail.player) })
 
-    const { camera, stage } = useCamera(() => 80, () => state.player[me()]?.pos ?? { x: 0, y: 0 }, () => viewport)
+    const [ zoom, setZoom ] = createSignal<number>(80)
+    const { camera, stage } = useCamera(zoom, () => state.player[me()]?.pos ?? { x: 0, y: 0 }, () => viewport)
 
     return (
         <>
@@ -62,13 +63,28 @@ function Game(props: { userName: () => string }): JSX.Element {
                         {/* </g> */}
                         <RenderPositioned objects={() => state.player} sort={(a, b) => state.player[a].pos.y - state.player[b].pos.y}>
                             {(_member, name) =>
-                                <g classList={{ flip: pointsLeft(_member()) }}>
-                                    <g classList={{ bob: moves(_member()) }}
-                                        pointer-events="none"
-                                        style={{ "--player-color": `hsl(${hueOf(name)} 70% 55%)` }}>
-                                        {asset(figure.layers["figure"])()}
+                                <>
+                                    <g classList={{ flip: pointsLeft(_member()) }}>
+                                        <g classList={{ bob: moves(_member()) }}
+                                            pointer-events="none"
+                                            style={{ "--player-color": `hsl(${hueOf(name)} 70% 55%)` }}>
+                                            {asset(figure.layers["figure"])()}
+                                        </g>
                                     </g>
-                                </g>}
+                                    <text
+                                        y={zoom() * 0.06}
+                                        text-anchor="middle"
+                                        font-size={zoom() * 0.056 + ""}
+                                        fill="#c8cede"
+                                        stroke="#000"
+                                        stroke-width={zoom() * 0.01}
+                                        paint-order="stroke"
+                                        pointer-events="none"
+                                    >
+                                        {name}
+                                    </text>
+                                </>
+                            }
                         </RenderPositioned>
                     </svg>
                     {/* <div>
