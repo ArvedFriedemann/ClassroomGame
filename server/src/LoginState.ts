@@ -1,5 +1,5 @@
 import { randomBytes } from "crypto";
-import { hash, compare } from "bcrypt"
+import { hash, compare } from "bcryptjs"
 import { encrypt } from "./PWEncrypt";
 
 export type Role = "student" | "teacher"

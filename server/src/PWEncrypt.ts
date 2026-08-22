@@ -1,4 +1,4 @@
-import { hash } from "bcrypt"
+import { hash } from "bcryptjs"
 
 export async function encrypt(pw: string): Promise<string> {
     const saltRounds = 12;
