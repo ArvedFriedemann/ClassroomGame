@@ -1,4 +1,4 @@
-// server/tools/loadtest.ts   — run: CLASS=test npx tsx server/tools/loadtest.ts 100
+// server/tools/loadtest.ts   — run: HTTP=http://<server-ip>:8080 npm run loadtest -- 30
 import { WebSocket } from "ws";
 import { playerInput } from "../../../shared/Games/TestGame";
 
