@@ -12,6 +12,7 @@ import { parseSVG } from './ParseSVG.ts';
 import { loadLevel } from '../../shared/Util/Level.ts';
 import { IncomingMessage } from 'node:http';
 import { debouncedSaver, loadJSON } from './Persist.ts';
+import { networkInterfaces } from 'node:os';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -237,7 +238,12 @@ process.on("SIGTERM", shutdown);
 
 
 
-
-httpServer.listen(PORT, () => {
+const HOST = process.env.HOST ?? '0.0.0.0';
+httpServer.listen(Number(PORT), HOST, () => {
     console.log(`Server running on http://localhost:${PORT}`);
+    for (const [, addrs] of Object.entries(networkInterfaces())) {
+        for (const a of addrs ?? []) {
+            if (a.family === "IPv4" && !a.internal) console.log(`  http://${a.address}:${PORT}`);
+        }
+    }
 });
