@@ -59,6 +59,9 @@ function Game(props: { userName: () => string }): JSX.Element {
                         Du wurdest verbannt. Kannst du aufschreiben, warum?
                         <input />
                     </Match>
+                    <Match when={connected() === "logged in elsewhere"}>
+                        Du wurdest irgendwo anders eingelogged.
+                    </Match>
                     <Match when={true}>
                         {connected()}
                     </Match>
