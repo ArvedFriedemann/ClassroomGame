@@ -1,6 +1,6 @@
 import { createMutable, createStore, modifyMutable, reconcile } from 'solid-js/store';
 import { createSignal } from 'solid-js'
-import type { ClosedGame, GameState } from '../../shared/GameClasses/Game';
+import { type ClosedGame, type GameState } from '../../shared/GameClasses/Game';
 
 export function createSyncedStore<Msg, State>(url: string, gameSpec: ClosedGame<Msg, State>): { state: State; send: (msg: Msg) => void; connected: () => string | undefined }  {
     // const game = createMutable<Game<Msg, State>>(game);

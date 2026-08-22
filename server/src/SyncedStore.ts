@@ -1,6 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage, Server } from 'http';
-import { ClosedGame } from '../../shared/GameClasses/Game.ts'
+import { type ClosedGame } from '../../shared/GameClasses/Game.ts'
 import { debouncedSaver, loadJSON } from './Persist.ts';
 
 export async function createSyncedStore<MSGType, StateType>(
