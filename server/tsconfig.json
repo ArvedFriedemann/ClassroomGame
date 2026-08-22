@@ -6,6 +6,8 @@
     "types": ["node"],
     "skipLibCheck": true,
 
+    "noImplicitAny": false,
+
     /* Bundler mode */
     // "module": "nodenext",
     "module": "esnext",
