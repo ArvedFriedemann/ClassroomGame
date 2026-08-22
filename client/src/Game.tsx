@@ -1,4 +1,4 @@
-import { Show, onMount, onCleanup, createEffect, type JSX, createSignal } from "solid-js";
+import { Show, onMount, onCleanup, createEffect, type JSX, createSignal, Switch, Match } from "solid-js";
 import './Game.css'
 
 import { createSyncedStore } from './SyncedStore.ts';
@@ -53,7 +53,17 @@ function Game(props: { userName: () => string }): JSX.Element {
 
     return (
         <>
-            <Show when={connected()} fallback={<p>Du wurdest ausgelogged (eventuell in einem anderen Tab eingelogged?). Versuche, das Fenster einmal neu zu laden.</p>}>
+            <Show when={connected() === undefined} fallback={
+                <Switch>
+                    <Match when={connected() === "banned"}>
+                        Du wurdest verbannt. Kannst du aufschreiben, warum?
+                        <input />
+                    </Match>
+                    <Match when={true}>
+                        {connected()}
+                    </Match>
+                </Switch>
+            }>
                 <div class="stage" ref={stage}>
                     <svg
                         preserveAspectRatio="xMidYMid meet"
