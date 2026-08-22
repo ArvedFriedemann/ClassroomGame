@@ -41,10 +41,10 @@ await Promise.all([
 ])
 
 /*bots for load testing */
-for (let i = 0; i < 100; i++) {
-    const n = `bot${String(i).padStart(3, "0")}`;
-    await loginState.addUser(n, "test");
-}
+// for (let i = 0; i < 100; i++) {
+//     const n = `bot${String(i).padStart(3, "0")}`;
+//     await loginState.addUser(n, "test");
+// }
 
 
 

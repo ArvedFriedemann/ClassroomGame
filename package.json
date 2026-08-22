@@ -7,9 +7,11 @@
   ],
   "scripts": {
     "dev": "npm run build -w client && npm run dev -w server",
-    "build": "npm run build -w client && npm run build -w server",
-    "start": "tsx ./server/src/index.ts",
-    "loadtest": "tsx ./server/src/tools/loadtest.ts"
+    "build": "npm run build -w client",
+    "start": "npm run start -w server",
+    "typecheck": "npm run typecheck -w client && npm run typecheck -w server",
+    "loadtest": "tsx ./server/src/tools/loadtest.ts",
+    "seedbots": "tsx ./server/src/tools/seedbots.ts"
   },
   "devDependencies": {
     "@types/node": "^26.2.0",

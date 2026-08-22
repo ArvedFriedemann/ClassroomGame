@@ -4,9 +4,11 @@ export type GameState<Msg, State> = {
     getState(): State
 }
 
+export type Slow = "*" | string[]
 export type Game<Msg, State, Own> = {
     initial: () => Own
     create: (state: State) => GameState<Msg, State>
+    slow?: Slow // * for whole state changes rarely
 }
 
 export type ClosedGame<Msg, State> = Game<Msg, State, State>
@@ -30,6 +32,12 @@ const identityWires = <S extends Sig>(games: Games<S>): Wires<S> => {
     return id;
 };
 
+/** Prefix a subgame's paths with its key in the product. */
+export const under = (key: string, s: Slow | undefined): string[] =>
+    s === undefined ? [] : s === "*" ? [key] : s.map(p => `${key}.${p}`);
+
+/** Wildcard segment for families: "answers.*.text" matches every member. */
+export const seg = (path: string) => path.split(".");
 
 export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): ClosedGame<Msgs<S>, States<S>> {
     const wires: Wires<S> = Object.assign(identityWires(games), wiring)
@@ -47,11 +55,12 @@ export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): Clo
                 receive: (msg: Msgs<S>) => { gameStates[msg.type].receive(msg.content) },
                 getState: () => { return state }
             }
-        }
+        },
+        slow: Object.keys(games).flatMap(g => under(g, games[g].slow)),
     }
 }
 
-export type FamilyMessage<Msg> = 
+export type FamilyMessage<Msg> =
     | { kind: "join"; key: string }
     | { kind: "leave"; key: string }
     | { kind: "msg"; key: string; content: Msg }
@@ -91,6 +100,9 @@ export function GameFamily<Ctx, Msg, State, Own>(game: Game<Msg, State, Own>, ow
                 },
                 getState: () => state
             }
-        }
+        },
+        slow: game.slow === undefined ? undefined
+            : game.slow === "*" ? "*"
+                : game.slow.map(p => `*.${p}`),
     }
 }

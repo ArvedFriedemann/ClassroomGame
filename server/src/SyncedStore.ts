@@ -1,6 +1,6 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage, Server } from 'http';
-import { type ClosedGame } from '../../shared/GameClasses/Game.ts'
+import { seg, type ClosedGame } from '../../shared/GameClasses/Game.ts'
 import { debouncedSaver, loadJSON } from './Persist.ts';
 
 export async function createSyncedStore<MSGType, StateType>(
@@ -22,7 +22,7 @@ export async function createSyncedStore<MSGType, StateType>(
     });
     const connections = new Map<string, WebSocket>(); // userId -> live connection
 
-    
+
     const state = await loadJSON(backupLocation, gameSpec.initial())
     const saveState = debouncedSaver(backupLocation, () => state);
     saveState()
@@ -30,25 +30,62 @@ export async function createSyncedStore<MSGType, StateType>(
 
     const TICK_MS = 50;
     const BACKUP_MS = 60000;
+    const SLOW_MS = 1000;
 
-    const broadcast = () => {
-        const data = JSON.stringify({ type: 'full', state });
+    const slowPaths = (gameSpec.slow === "*" ? ["*"] : gameSpec.slow ?? []).map(seg);
+
+    const matches = (segs: string[], path: string[]): boolean =>
+        segs.length === 0 ? true
+            : path.length === 0 ? false
+                : (segs[0] === "*" || segs[0] === path[0]) && matches(segs.slice(1), path.slice(1));
+
+    /** Build an object containing only the paths that (do not) match. */
+    function project(obj: any, paths: string[][], keep: boolean, at: string[] = []): any {
+        if (obj === null || typeof obj !== "object") return obj;
+        const out: any = Array.isArray(obj) ? [] : {};
+        for (const k of Object.keys(obj)) {
+            const here = [...at, k];
+            const hit = paths.some(p => matches(p, here));
+            const deeper = paths.some(p => p.length > here.length && matches(p.slice(0, here.length), here));
+            if (hit) { if (keep) out[k] = obj[k]; }
+            else if (deeper) { out[k] = project(obj[k], paths, keep, here); }
+            else if (!keep) { out[k] = obj[k]; }
+        }
+        return out;
+    }
+    const fastState = () => project(state, slowPaths, false);
+    const slowState = () => project(state, slowPaths, true);
+
+
+    const sendRaw = (data: string) => {
         for (const c of wss.clients) {
             if (c.readyState !== WebSocket.OPEN) continue;
-            // don't let a slow/stalled client's backlog grow unbounded
-            if (c.bufferedAmount > 1_000_000) continue; // ~1MB, tune as needed
+            if (c.bufferedAmount > 1_000_000) continue;
             c.send(data);
         }
     };
 
-    const tickTimer = setInterval(() => {
+    const send = (payload: object) => sendRaw(JSON.stringify(payload));
+
+    const broadcastFast = () => send({ type: 'fast', state: fastState() });
+
+    const backupTimer = setInterval(() => {
         saveState()
     }, BACKUP_MS);
 
-    const backupTimer = setInterval(() => {
+    const tickTimer = setInterval(() => {
         game.update(TICK_MS)
-        broadcast();
+        broadcastFast();
     }, TICK_MS);
+
+    let lastSlow = "";
+    const slowTimer = setInterval(() => {
+        if (slowPaths.length === 0) return;
+        const data = JSON.stringify({ type: 'slow', state: slowState() });
+        if (data === lastSlow) return;
+        lastSlow = data;
+        sendRaw(data);
+    }, SLOW_MS);
 
     const join = (userId: string) => {
         const msg = joinMsg(userId)

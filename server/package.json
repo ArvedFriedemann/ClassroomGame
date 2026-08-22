@@ -3,10 +3,9 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build": "npm run build -w client",
-    "typecheck": "npm run typecheck -w server",
-    "dev": "npm run dev -w server",
-    "start": "npm run start -w server"
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [],
   "author": "",
