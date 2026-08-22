@@ -107,6 +107,7 @@ const httpServer = createServer(async (req, res) => {
             role: user === null ? null : loginState.roleOf(user),
             userNames: user === null ? loginState.UserNames("student") : [],
             mustSetPassword: user !== null && loginState.needsPassword(user),
+            isBanned: user !== null && loginState.isBanned(user)
         }))
         return;
     }
@@ -114,7 +115,7 @@ const httpServer = createServer(async (req, res) => {
     if (req.method === 'GET' && req.url === '/api/admin/users') {
         if (teacherOf(req) === null) { res.writeHead(403).end('forbidden'); return }
         res.writeHead(200, { 'Content-Type': 'application/json' })
-        res.end(JSON.stringify({ users: loginState.UserNames("student") }))
+        res.end(JSON.stringify({ users: loginState.UserNamesAndBannedState("student") }))
         return
     }
 
@@ -136,6 +137,29 @@ const httpServer = createServer(async (req, res) => {
         const ok = await loginState.addUser(trimmed)   // no pw → starts empty, student sets it
         res.writeHead(ok ? 200 : 409, { 'Content-Type': 'application/json' })
         res.end(JSON.stringify({ ok, reason: ok ? undefined : 'exists' }))
+        return
+    }
+
+    if (req.method === 'POST' && req.url === '/api/admin/banUser') {
+        if (teacherOf(req) === null) { res.writeHead(403).end('forbidden'); return }
+        const { name } = await readJsonBody(req)
+        const trimmed = typeof name === 'string' ? name.trim() : ''
+        if (trimmed === '') { res.writeHead(400).end(JSON.stringify({ ok: false, reason: 'empty' })); return }
+        const ok = await loginState.ban(trimmed)
+        if(ok) { synchedStore.disconnectUser(trimmed, undefined, "banned")  }
+        res.writeHead(ok ? 200 : 409, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ ok, reason: ok ? undefined : 'user does not exist' }))
+        return
+    }
+
+    if (req.method === 'POST' && req.url === '/api/admin/unbanUser') {
+        if (teacherOf(req) === null) { res.writeHead(403).end('forbidden'); return }
+        const { name } = await readJsonBody(req)
+        const trimmed = typeof name === 'string' ? name.trim() : ''
+        if (trimmed === '') { res.writeHead(400).end(JSON.stringify({ ok: false, reason: 'empty' })); return }
+        const ok = await loginState.unban(trimmed)
+        res.writeHead(ok ? 200 : 409, { 'Content-Type': 'application/json' })
+        res.end(JSON.stringify({ ok, reason: ok ? undefined : 'user does not exist' }))
         return
     }
 

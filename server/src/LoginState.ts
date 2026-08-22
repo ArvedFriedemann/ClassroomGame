@@ -8,12 +8,12 @@ export type UserName = string
 export type SessionToken = string
 
 export class LoginState {
-    private users: { [name: string]: { pw: string | null, role: Role, sessionToken: SessionToken | null } } = {};
+    private users: { [name: string]: { pw: string | null, role: Role, sessionToken: SessionToken | null, banned: boolean } } = {};
     private tokenToId: { [token: string]: UserName } = {};
 
-    public async addUser(name: string, pw: string | null = null, role: Role = "student"): Promise<boolean> {
+    public async addUser(name: string, pw: string | null = null, role: Role = "student", banned = false): Promise<boolean> {
         if (name in this.users) return false
-        this.users[name] = { pw: pw === null ? null : await encrypt(pw), role, sessionToken: null }
+        this.users[name] = { pw: pw === null ? null : await encrypt(pw), role, sessionToken: null, banned }
         return true
     }
 
@@ -34,9 +34,28 @@ export class LoginState {
         return this.users[name]?.pw === null
     }
 
+    public ban(name: UserName): boolean {
+        if (!(name in this.users)) return false
+        this.logout(name)
+        this.users[name].banned = true
+        return true
+    }
+
+    public unban(name: UserName): boolean {
+        if (!(name in this.users)) return false
+        this.users[name].banned = false
+        return true
+    }
+
+    public isBanned(name: UserName): boolean {
+        if (!(name in this.users)) return false
+        return this.users[name].banned
+    }
+
     public async login(name: UserName, pw: string): Promise<SessionToken | null> {
         const u = this.users[name]
         if (!u) return null
+        if (u.banned) return null
         if (u.pw !== null && !(await compare(pw, u.pw))) return null
 
         const oldToken = this.users[name].sessionToken
@@ -57,6 +76,11 @@ export class LoginState {
             .filter(n => role === undefined || this.users[n].role === role)
             .toSorted()
     }
+
+    public UserNamesAndBannedState(role?: Role): { name: string, isBanned: boolean }[] {
+        return this.UserNames(role).map(name => { return { name, isBanned: this.users[name].banned } })
+    }
+
 
     public logout(name: UserName) {
         const u = this.users[name]
