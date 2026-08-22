@@ -25,7 +25,9 @@ const MIME_TYPES: Record<string, string> = {
 };
 
 const DATAPATH = path.join(import.meta.dirname, "../PersistentState");
-const USERS_FILE = path.join(DATAPATH, "users.json");
+const CLASSDIR = path.join(DATAPATH, "7x/");
+const USERS_FILE = path.join(CLASSDIR, "users.json");
+const GAME_FILE = path.join(CLASSDIR, "game.json");
 const saveUsers = debouncedSaver(USERS_FILE, () => loginState.toJSON());
 const loginState = new LoginState(saveUsers);
 loginState.loadJSON(await loadJSON(USERS_FILE, {}));
@@ -214,29 +216,33 @@ const httpServer = createServer(async (req, res) => {
 // );
 
 const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
-const synchedStore = createSyncedStore(httpServer, TestGame(level.layers),
+const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
+    GAME_FILE,
     playerJoined,
     playerLeft,
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
 
 
-// const wss = new WebSocketServer({ server: httpServer });
 
-// wss.on('connection', (ws) => {
-//   console.log('client connected');
 
-//   ws.on('message', (data) => {
-//     const message = data.toString();
-//     for (const client of wss.clients) {
-//       if (client !== ws && client.readyState === ws.OPEN) {
-//         client.send(message);
-//       }
-//     }
-//   });
+/* backups of state on closing the server */
+let closing = false;
+const shutdown = () => {
+    if (closing) return;
+    closing = true;
+    console.log("Emergency state backup")
+    saveUsers()
+    saveUsers.flushSync()
+    synchedStore.saveState()
+    synchedStore.saveState.flushSync()
+    process.exit(0);
+};
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
 
-//   ws.on('close', () => console.log('client disconnected'));
-// });
+
+
 
 httpServer.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);

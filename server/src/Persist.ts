@@ -1,3 +1,4 @@
+import { mkdirSync, renameSync, writeFileSync } from "fs";
 import { writeFile, rename, readFile, mkdir } from "fs/promises";
 import path from "path";
 
@@ -14,13 +15,20 @@ export async function loadJSON<A>(file: string, fallback: A): Promise<A> {
 }
 
 /** Collapses a burst of changes into one write. */
-export function debouncedSaver(file: string, get: () => unknown, ms = 1000): () => void {
+export function debouncedSaver(file: string, get: () => unknown, ms = 1000) {
     let timer: NodeJS.Timeout | null = null;
-    return () => {
+    const flushSync = () => {
+        if (timer) { clearTimeout(timer); timer = null; }
+        mkdirSync(path.dirname(file), { recursive: true });
+        writeFileSync(file, JSON.stringify(get(), null, 2), "utf8");
+        // renameSync(file + ".tmp", file);
+    };
+    const schedule = () => {
         if (timer) return;
         timer = setTimeout(() => {
             timer = null;
             saveJSON(file, get()).catch(e => console.error("save failed", file, e));
         }, ms);
     };
+    return Object.assign(schedule, { flushSync });
 }

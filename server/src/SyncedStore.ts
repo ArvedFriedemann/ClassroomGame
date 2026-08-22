@@ -1,10 +1,12 @@
 import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage, Server } from 'http';
 import { ClosedGame } from '../../shared/GameClasses/Game.ts'
+import { debouncedSaver, loadJSON } from './Persist.ts';
 
-export function createSyncedStore<MSGType, StateType>(
+export async function createSyncedStore<MSGType, StateType>(
     server: Server,
     gameSpec: ClosedGame<MSGType, StateType>,
+    backupLocation: string,
     joinMsg: (player: string) => MSGType | null = () => null,
     removeMsg: (player: string) => MSGType | null = () => null,
     authenticate: (req: IncomingMessage) => string | null = () => null,
@@ -20,10 +22,14 @@ export function createSyncedStore<MSGType, StateType>(
     });
     const connections = new Map<string, WebSocket>(); // userId -> live connection
 
-    const state = gameSpec.initial()
+    
+    const state = await loadJSON(backupLocation, gameSpec.initial())
+    const saveState = debouncedSaver(backupLocation, () => state);
+    saveState()
     const game = gameSpec.create(state)
 
     const TICK_MS = 50;
+    const BACKUP_MS = 60000;
 
     const broadcast = () => {
         const data = JSON.stringify({ type: 'full', state });
@@ -36,6 +42,10 @@ export function createSyncedStore<MSGType, StateType>(
     };
 
     const tickTimer = setInterval(() => {
+        saveState()
+    }, BACKUP_MS);
+
+    const backupTimer = setInterval(() => {
         game.update(TICK_MS)
         broadcast();
     }, TICK_MS);
@@ -81,5 +91,5 @@ export function createSyncedStore<MSGType, StateType>(
         connections.delete(userId);
     };
 
-    return { disconnectUser };
+    return { disconnectUser, saveState };
 }
