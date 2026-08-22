@@ -37,21 +37,15 @@ await Promise.all([
     loginState.addUser('demo2', ''),
     loginState.addUser('TestStudent'),
     loginState.addUser('admin', 'XKC3', "teacher"),
-    loginState.addUser('demo3', ''),
-    loginState.addUser('demo4', ''),
-    loginState.addUser('demo5', ''),
-    loginState.addUser('demo6', ''),
-    loginState.addUser('demo7', ''),
-    loginState.addUser('demo8', ''),
-    loginState.addUser('demo9', ''),
-    loginState.addUser('demo10', ''),
-    loginState.addUser('demo11', ''),
-    loginState.addUser('demo12', ''),
-    loginState.addUser('demo13', ''),
-    loginState.addUser('demo14', ''),
-    loginState.addUser('demo15', ''),
-    loginState.addUser('demo16', ''),
 ])
+
+/*bots for load testing */
+for (let i = 0; i < 100; i++) {
+    const n = `bot${String(i).padStart(3, "0")}`;
+    await loginState.addUser(n, "test");
+}
+
+
 
 
 const userOf = (req: IncomingMessage) =>
