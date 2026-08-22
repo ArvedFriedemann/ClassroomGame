@@ -5,6 +5,7 @@ import { AdminOverlay } from "./GameRenders/AdminOverlay";
 
 function App() {
     const [loggedIn, setLoggedIn] = createSignal<boolean | null>(null); // null = still checking
+    const [loggedInError, setLoggedInError] = createSignal<"banned" | "invalid" | null>(null);
     const [userNames, setUserNames] = createSignal<string[]>([])
     const [currUserName, setCurrUserName] = createSignal<string>("Unbekannt")
     const [role, setRole] = createSignal<string | null>(null)
@@ -18,6 +19,7 @@ function App() {
             setUserNames(jsn.userNames)
             setLoggedIn(jsn.userName !== null)   // last: this one mounts the game
             setMustSet(jsn.mustSetPassword === true)
+            if (jsn.isBanned === true) { setLoggedInError("banned") }
         })
     }
     onMount(refresh)
@@ -29,7 +31,15 @@ function App() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ name, pw }),
         });
-        if (res.ok) { await refresh() } else { setLoggedIn(false) }
+        if (res.ok) {
+            setLoggedInError(null)
+            await refresh()
+            return
+        } else {
+            const body = await res.json().catch(() => ({ reason: 'invalid' }))
+            setLoggedInError(body.reason === 'banned' ? 'banned' : 'invalid')
+            setLoggedIn(false)
+        }
     };
 
     const logout = async () => {
@@ -57,6 +67,13 @@ function App() {
                             <Show when={showRest()}>
                                 <input ref={pwRef} type="password" placeholder="password" />
                                 <button type="submit">Log in</button>
+                                <Show when={loggedInError() === "banned"}>
+                                    Du bist noch verbannt. Kannst du aufschreiben, warum?
+                                    <input />
+                                </Show>
+                                <Show when={loggedInError() === "invalid"}>
+                                    Falsches Passwort
+                                </Show>
                             </Show>
                         </form>
                     )

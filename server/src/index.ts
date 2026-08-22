@@ -79,13 +79,22 @@ const httpServer = createServer(async (req, res) => {
 
     if (req.method === 'POST' && req.url === '/api/login') {
         const { name, pw } = await readJsonBody(req);
+        if (loginState.isBanned(name)) {
+            res.writeHead(401, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, reason: "banned" }));
+            return
+        }
         const token = await loginState.login(name, pw);
-        if (!token) { res.writeHead(401).end('invalid credentials'); return; }
+        if (!token) {
+            res.writeHead(401, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, reason: "invalid credentials" }));
+            return
+        }
         res.writeHead(200, {
             'Set-Cookie': `session=${token}; HttpOnly; Path=/; SameSite=Strict`,
             'Content-Type': 'application/json',
         });
-        res.end(JSON.stringify({ ok: true }));
+        res.end(JSON.stringify({ ok: true, reason: "logged in" }));
         return;
     }
 
@@ -146,7 +155,7 @@ const httpServer = createServer(async (req, res) => {
         const trimmed = typeof name === 'string' ? name.trim() : ''
         if (trimmed === '') { res.writeHead(400).end(JSON.stringify({ ok: false, reason: 'empty' })); return }
         const ok = await loginState.ban(trimmed)
-        if(ok) { synchedStore.disconnectUser(trimmed, undefined, "banned")  }
+        if (ok) { synchedStore.disconnectUser(trimmed, undefined, "banned") }
         res.writeHead(ok ? 200 : 409, { 'Content-Type': 'application/json' })
         res.end(JSON.stringify({ ok, reason: ok ? undefined : 'user does not exist' }))
         return
