@@ -48,7 +48,7 @@ function Game(props: { userName: () => string }): JSX.Element {
 
     addInteraction(layers["BG"], (e) => { console.log("Got interaction from " + e.detail.player) })
 
-    const [ zoom, setZoom ] = createSignal<number>(80)
+    const [zoom, setZoom] = createSignal<number>(80)
     const { camera, stage } = useCamera(zoom, () => state.player[me()]?.pos ?? { x: 0, y: 0 }, () => viewport)
 
     return (
@@ -97,7 +97,11 @@ function Game(props: { userName: () => string }): JSX.Element {
                         />
                     </div> */}
                 </div>
-                <p>Pfeiltasten oder WASD: bewegen. R: zurück zum Ursprung. </p>
+                <div>
+                    Pfeiltasten oder WASD: bewegen. Leertaste: Interagieren. R: zurück zum Ursprung.
+                    <button onClick={() => setZoom(zoom() - 10)}>+</button>
+                    <button onClick={() => setZoom(zoom() + 10)}>-</button>
+                </div>
             </Show>
         </>
     )
