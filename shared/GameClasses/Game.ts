@@ -1,14 +1,19 @@
+import type { Role } from "./Roles"
+
 export type GameState<Msg, State> = {
     update(time: number): void
     receive(msg: Msg): void
     getState(): State
 }
 
+export type Sender = { user: string, role: Role }
+export type Permit<Msg> = (msg: Msg, sender: Sender) => boolean
 export type Slow = "*" | string[]
 export type Game<Msg, State, Own> = {
     initial: () => Own
     create: (state: State) => GameState<Msg, State>
     slow?: Slow // * for whole state changes rarely
+    permit?: Permit<Msg>
 }
 
 export type ClosedGame<Msg, State> = Game<Msg, State, State>
@@ -57,6 +62,11 @@ export function GameProd<S extends Sig>(games: Games<S>, wiring: Wiring<S>): Clo
             }
         },
         slow: Object.keys(games).flatMap(g => under(g, games[g].slow)),
+        permit: (msg, sender) => {
+            const sub = games[msg.type];
+            if (!sub) return false;              // unknown key — reject
+            return sub.permit?.(msg.content, sender) ?? true;
+        }
     }
 }
 
@@ -104,5 +114,12 @@ export function GameFamily<Ctx, Msg, State, Own>(game: Game<Msg, State, Own>, ow
         slow: game.slow === undefined ? undefined
             : game.slow === "*" ? "*"
                 : game.slow.map(p => `*.${p}`),
+        permit: (msg, sender) => {
+            if (sender.role === "teacher") return true;
+            if (msg.key !== sender.user) return false;        // not your row
+            return msg.kind === "msg"
+                ? (game.permit?.(msg.content, sender) ?? true)
+                : false;                                       // join/leave are server-only
+        }
     }
 }

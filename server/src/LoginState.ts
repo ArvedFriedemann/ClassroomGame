@@ -1,8 +1,7 @@
 import { randomBytes } from "crypto";
 import { hash, compare } from "bcryptjs"
 import { encrypt } from "./PWEncrypt";
-
-export type Role = "student" | "teacher"
+import type { Role } from "../../shared/GameClasses/Roles";
 
 export type UserName = string
 export type SessionToken = string

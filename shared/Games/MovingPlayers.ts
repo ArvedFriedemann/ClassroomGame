@@ -1,25 +1,31 @@
 import { add, normalise, scale, type Vec2 } from '../Util/Vec2'
 import { type BooleanEnvironment } from '../GameClasses/BooleanEnvironment'
-import { type Game, type Family } from '../GameClasses/Game'
+import { type Game, type Family, type Sender } from '../GameClasses/Game'
+import type { Role } from '../GameClasses/Roles'
 
-export type MovingPlayer = { pos: Vec2, direction: Vec2, lastDirection: Vec2, velocity: number }
+export type MovingPlayer = { pos: Vec2, direction: Vec2, lastDirection: Vec2, velocity: number, ghost: boolean }
 export type MovingPlayerCtx = { self: MovingPlayer, environment: BooleanEnvironment }
 
 export type MovingPlayerMsg =
     { type: "start", direction: Vec2 }
     | { type: "stop" }
     | { type: "teleport", position: Vec2 }
+    | { type: "toggleGhost" }
 
 export function MovingPlayerGame(playerSpeed = 1): Game<MovingPlayerMsg, MovingPlayerCtx, MovingPlayer> {
     return {
         initial() {
-            return { pos: { x: 0, y: 0 }, direction: { x: 1, y: 0 }, lastDirection: { x: 1, y: 0 }, velocity: 0 }
+            return { pos: { x: 0, y: 0 }, direction: { x: 1, y: 0 }, lastDirection: { x: 1, y: 0 }, velocity: 0, ghost: false }
         },
         create(ctx) {
             return {
                 update(time: number = 1) {
                     const target = add(ctx.self.pos, scale(ctx.self.direction, ctx.self.velocity * time / 1000))
-                    ctx.self.pos = ctx.environment.canMove(ctx.self.pos, target)
+                    if (!ctx.self.ghost) {
+                        ctx.self.pos = ctx.environment.canMove(ctx.self.pos, target)
+                    } else {
+                        ctx.self.pos = target
+                    }
                 },
                 receive(msg) {
                     switch (msg.type) {
@@ -35,11 +41,18 @@ export function MovingPlayerGame(playerSpeed = 1): Game<MovingPlayerMsg, MovingP
                             ctx.self.pos = msg.position
                             ctx.self.velocity = 0
                             break;
+                        case 'toggleGhost':
+                            ctx.self.ghost = !ctx.self.ghost
+                            break;
                     }
                 },
                 getState() { return ctx }
             }
         },
+        permit: (msg: MovingPlayerMsg, sender: Sender) => {
+            if (msg.type === "toggleGhost") { return sender.role === "teacher" }
+            return true
+        }
     }
 }
 

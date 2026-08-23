@@ -17,6 +17,8 @@ import { moves, pointsLeft } from "../../shared/Games/MovingPlayers.ts";
 import { useCamera } from "./GameControls/Camera.ts";
 import { useInteractionEvent } from "./GameControls/InteractionEvent.ts";
 
+import { type Role } from "../../shared/GameClasses/Roles.ts"
+
 // const SCALE = 32;
 const SCALE = 1;
 const MIN: Vec2 = { x: 0, y: 0 };
@@ -24,7 +26,7 @@ const MAX: Vec2 = { x: 10, y: 10 };
 
 
 
-function Game(props: { userName: () => string }): JSX.Element {
+function Game(props: { userName: () => string, role: () => Role | null }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
 
@@ -67,6 +69,12 @@ function Game(props: { userName: () => string }): JSX.Element {
                     </Match>
                 </Switch>
             }>
+                <Show when={props.role()==="teacher"}>
+                    <button onClick={() => send(playerInput(me(), { type: "toggleGhost" }))}>
+                        Ghost
+                        <Show when={state.player[me()]?.ghost} fallback={"✗"}>✓</Show>
+                    </button>
+                </Show>
                 <div class="stage" ref={stage}>
                     <svg
                         preserveAspectRatio="xMidYMid meet"

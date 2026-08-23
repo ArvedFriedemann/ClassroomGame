@@ -2,6 +2,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import type { IncomingMessage, Server } from 'http';
 import { seg, type ClosedGame } from '../../shared/GameClasses/Game.ts'
 import { debouncedSaver, loadJSON } from './Persist.ts';
+import type { Role } from '../../shared/GameClasses/Roles.ts';
 
 export async function createSyncedStore<MSGType, StateType>(
     server: Server,
@@ -9,6 +10,7 @@ export async function createSyncedStore<MSGType, StateType>(
     backupLocation: string,
     joinMsg: (player: string) => MSGType | null = () => null,
     removeMsg: (player: string) => MSGType | null = () => null,
+    roleOf: (player: string) => Role | null,
     authenticate: (req: IncomingMessage) => string | null = () => null,
 ) {
     const wss = new WebSocketServer({
@@ -112,7 +114,10 @@ export async function createSyncedStore<MSGType, StateType>(
 
         ws.send(JSON.stringify({ type: 'full', state: game.getState() }));
         ws.on('message', (raw) => {
-            game.receive(JSON.parse(raw.toString()) as MSGType);
+            const msg = JSON.parse(raw.toString()) as MSGType;
+            const sender = { user: userId, role: roleOf(userId) ?? "student" };
+            if (gameSpec.permit && !gameSpec.permit(msg, sender)) return;
+            game.receive(msg);
         });
         ws.on('close', () => {
             // remove(userId) //TODO: connection close should not terminate user, so that they can relog into their old state

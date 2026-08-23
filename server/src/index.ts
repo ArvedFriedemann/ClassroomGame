@@ -215,6 +215,7 @@ const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
     GAME_FILE,
     playerJoined,
     playerLeft,
+    (u) => loginState.roleOf(u),
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
 

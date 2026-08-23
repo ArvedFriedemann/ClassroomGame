@@ -2,13 +2,14 @@ import { createSignal, onMount, Show, For, batch } from "solid-js";
 import Game from "./Game";
 import './App.css'
 import { AdminOverlay } from "./GameRenders/AdminOverlay";
+import type { Role } from "../../shared/GameClasses/Roles";
 
 function App() {
     const [loggedIn, setLoggedIn] = createSignal<boolean | null>(null); // null = still checking
     const [loggedInError, setLoggedInError] = createSignal<"banned" | "invalid" | null>(null);
     const [userNames, setUserNames] = createSignal<string[]>([])
     const [currUserName, setCurrUserName] = createSignal<string>("Unbekannt")
-    const [role, setRole] = createSignal<string | null>(null)
+    const [role, setRole] = createSignal<Role | null>(null)
     const [mustSet, setMustSet] = createSignal(false)
 
     const refresh = async () => {
@@ -119,8 +120,8 @@ function App() {
         <Show when={loggedIn()} fallback={<LoginScreen onLogin={login} />}>
             <div>Hallo {currUserName()}! <button type="button" onclick={logout}>Logout</button></div>
             <Show when={!mustSet()} fallback={<SetPasswordScreen />}>
-                <Show when={role() === "teacher"} fallback={<Game userName={currUserName} />}>
-                    <AdminOverlay><Game userName={currUserName} /></AdminOverlay>
+                <Show when={role() === "teacher"} fallback={<Game userName={currUserName} role={role} />}>
+                    <AdminOverlay><Game userName={currUserName} role={role} /></AdminOverlay>
                 </Show>
             </Show>
         </Show>
