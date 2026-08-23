@@ -9,13 +9,19 @@ import {
 import { polygonEnvironment } from "../Util/Polygons";
 import { parsePolygons } from "../Util/SVGPolygons";
 import type { XmlElement } from "../Util/XmlElements";
+import { Questions, type QuestionsCtx, type QuestionsMsg, type QuestionsState } from "./Questions";
 
 type Gametype = {
     player: {
         msg: FamilyMessage<MovingPlayerMsg>,
         state: MovingPlayersCtx,
         own: Family<MovingPlayer>,
-    }
+    },
+    quiz: {
+        msg: QuestionsMsg,
+        state: QuestionsCtx,
+        own: QuestionsState,
+    },
 }
 
 export const TestGame = (layers: { [s: string]: XmlElement }) => {
@@ -28,9 +34,11 @@ export const TestGame = (layers: { [s: string]: XmlElement }) => {
                 (ctx: MovingPlayersCtx) => ctx.players,
                 movingPlayerContext,
             ),
+            quiz: Questions,
         },
         {
             player: (state) => ({ players: state.player, environment }),
+            quiz: (state) => ({ self: state.quiz }),
         },
     )
 }
@@ -50,3 +58,7 @@ export const playerLeft = (key: string): TestGameMsg =>
 
 export const playerInput = (key: string, content: MovingPlayerMsg): TestGameMsg =>
     ({ type: "player", content: { kind: "msg", key, content } })
+
+
+export const quizMsg = (content: QuestionsMsg): TestGameMsg =>
+    ({ type: "quiz", content })

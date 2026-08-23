@@ -1,0 +1,4 @@
+.quoted blockquote, .answer-row { white-space: pre-wrap; }
+.question-overlay .prompt,
+.question-admin p,
+.answer-row { white-space: pre-wrap; }

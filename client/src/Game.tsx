@@ -19,6 +19,8 @@ import { useInteractionEvent } from "./GameControls/InteractionEvent.ts";
 
 import { type Role } from "../../shared/GameClasses/Roles.ts"
 import { Dropdown } from "./tools/Dropdown.tsx";
+import { QuestionAdmin } from "./GameRenders/QuestionAdmin.tsx";
+import { QuestionOverlay } from "./GameRenders/QuestionOverlay.tsx";
 
 // const SCALE = 32;
 const SCALE = 1;
@@ -31,12 +33,15 @@ function Game(props: { userName: () => string, role: () => Role | null }): JSX.E
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
 
+
     const { root, layers, viewport } = loadLevel(levelRaw, parseSVG)
     const figure = loadLevel(Figure, parseSVG)
-    // const figure = parseSVG(Figure)
 
     const game = TestGame(layers)
     const { state, send, connected } = createSyncedStore(wsUrl, game);
+
+
+    // const figure = parseSVG(Figure)
 
     const Level = () => layers["BG"]
 
@@ -77,7 +82,11 @@ function Game(props: { userName: () => string, role: () => Role | null }): JSX.E
                             <Show when={state.player[me()]?.ghost} fallback={"✗"}>✓</Show>
                         </button>
                     </Dropdown>
+                    <Dropdown label={"Fragen"}>
+                        <QuestionAdmin state={state.quiz} send={m => send({ type: "quiz", content: m })} />
+                    </Dropdown>
                 </Show>
+                <QuestionOverlay state={state.quiz} me={me} send={m => send({ type: "quiz", content: m })} />
                 <div class="stage" ref={stage}>
                     <svg
                         preserveAspectRatio="xMidYMid meet"
