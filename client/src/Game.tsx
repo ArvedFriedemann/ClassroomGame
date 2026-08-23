@@ -18,6 +18,7 @@ import { useCamera } from "./GameControls/Camera.ts";
 import { useInteractionEvent } from "./GameControls/InteractionEvent.ts";
 
 import { type Role } from "../../shared/GameClasses/Roles.ts"
+import { Dropdown } from "./tools/Dropdown.tsx";
 
 // const SCALE = 32;
 const SCALE = 1;
@@ -69,11 +70,13 @@ function Game(props: { userName: () => string, role: () => Role | null }): JSX.E
                     </Match>
                 </Switch>
             }>
-                <Show when={props.role()==="teacher"}>
-                    <button onClick={() => send(playerInput(me(), { type: "toggleGhost" }))}>
-                        Ghost
-                        <Show when={state.player[me()]?.ghost} fallback={"✗"}>✓</Show>
-                    </button>
+                <Show when={props.role() === "teacher"}>
+                    <Dropdown label={"Bewegung"}>
+                        <button onClick={() => send(playerInput(me(), { type: "toggleGhost" }))}>
+                            Ghost
+                            <Show when={state.player[me()]?.ghost} fallback={"✗"}>✓</Show>
+                        </button>
+                    </Dropdown>
                 </Show>
                 <div class="stage" ref={stage}>
                     <svg
