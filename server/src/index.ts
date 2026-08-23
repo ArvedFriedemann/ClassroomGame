@@ -7,12 +7,13 @@ import { LoginState } from './LoginState';
 import { createSyncedStore } from './SyncedStore.ts';
 
 import { readFileSync } from "node:fs";
-import { playerJoined, playerLeft, TestGame } from '../../shared/Games/TestGame.ts';
+// import { playerJoined, playerLeft, TestGame } from '../../shared/Games/TestGame.ts';
 import { parseSVG } from './ParseSVG.ts';
 import { loadLevel } from '../../shared/Util/Level.ts';
 import { IncomingMessage } from 'node:http';
 import { debouncedSaver, loadJSON } from './Persist.ts';
 import { networkInterfaces } from 'node:os';
+import { ComputerGame, playerJoined, playerLeft } from '../../shared/Games/ComputerGame.ts';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -210,15 +211,23 @@ const httpServer = createServer(async (req, res) => {
 //     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 // );
 
-const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
-const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
+// const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
+// const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
+//     GAME_FILE,
+//     playerJoined,
+//     playerLeft,
+//     (u) => loginState.roleOf(u),
+//     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
+// )
+
+const level = loadLevel(readFileSync(new URL("../../shared/Assets/Computerlevel.svg?raw", import.meta.url), "utf8"), parseSVG);
+const synchedStore = await createSyncedStore(httpServer, ComputerGame({ layers: level.layers, viewport: level.viewport }),
     GAME_FILE,
     playerJoined,
     playerLeft,
     (u) => loginState.roleOf(u),
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
-
 
 
 
