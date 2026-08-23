@@ -1,6 +1,6 @@
 import { createEffect, createSignal } from "solid-js";
 
-function AnswerField(props: { value: () => string, onCommit: (v: string) => void }) {
+export function AnswerField(props: { value: () => string, onCommit: (v: string) => void }) {
     let ref!: HTMLTextAreaElement;
     const [editing, setEditing] = createSignal(false);
 
