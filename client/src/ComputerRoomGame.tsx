@@ -46,9 +46,9 @@ function ComputerRoomGame(props: { userName: () => string, role: () => Role | nu
 
     const Layer = (name: string) => () => layers[name];
     const LayersExcept = (...hidden: string[]) => () =>
-    <>{Object.entries(layers)
-        .filter(([name]) => !hidden.includes(name))
-        .map(([, el]) => el)}</>;
+        <>{Object.entries(layers)
+            .filter(([name]) => !hidden.includes(name))
+            .map(([, el]) => el)}</>;
     const Level = LayersExcept("Walls")
 
     const me = () => props.userName();
@@ -56,6 +56,9 @@ function ComputerRoomGame(props: { userName: () => string, role: () => Role | nu
         player: me,
         send: content => send(playerInput(me(), content)),
         home: MIN,
+        speedKeys: props.role() === "teacher"
+            ? { shift: 2, c: 6 }
+            : { shift: 2 },
     });
 
     const { show, Overlay } = useOverlay()
@@ -143,7 +146,7 @@ function ComputerRoomGame(props: { userName: () => string, role: () => Role | nu
                     </div> */}
                 </div>
                 <div>
-                    Pfeiltasten oder WASD: bewegen. Leertaste: Interagieren. R: zurück zum Ursprung.
+                    Pfeiltasten oder WASD: bewegen. Shift: Sprinten. Leertaste: Interagieren.
                     <button onClick={() => setZoom(zoom() - 10)}>+</button>
                     <button onClick={() => setZoom(zoom() + 10)}>-</button>
                 </div>

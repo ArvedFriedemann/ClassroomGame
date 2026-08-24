@@ -50,6 +50,9 @@ function Game(props: { userName: () => string, role: () => Role | null }): JSX.E
         player: me,
         send: content => send(playerInput(me(), content)),
         home: MIN,
+        speedKeys: props.role() === "teacher"
+            ? { shift: 2, c: 6 }
+            : { shift: 2 },
     });
 
     const addInteraction = useInteractionEvent(me, () => state.player[me()]?.pos, Level)
@@ -131,7 +134,7 @@ function Game(props: { userName: () => string, role: () => Role | null }): JSX.E
                     </div> */}
                 </div>
                 <div>
-                    Pfeiltasten oder WASD: bewegen. Leertaste: Interagieren. R: zurück zum Ursprung.
+                    Pfeiltasten oder WASD: bewegen. Shift: Sprinten. Leertaste: Interagieren.
                     <button onClick={() => setZoom(zoom() - 10)}>+</button>
                     <button onClick={() => setZoom(zoom() + 10)}>-</button>
                 </div>

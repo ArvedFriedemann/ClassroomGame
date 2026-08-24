@@ -3,7 +3,7 @@ import { type BooleanEnvironment } from '../GameClasses/BooleanEnvironment'
 import { type Game, type Family, type Sender } from '../GameClasses/Game'
 import type { Role } from '../GameClasses/Roles'
 
-export type MovingPlayer = { pos: Vec2, direction: Vec2, lastDirection: Vec2, velocity: number, ghost: boolean }
+export type MovingPlayer = { pos: Vec2, direction: Vec2, lastDirection: Vec2, velocity: number, speedFactor: number, ghost: boolean }
 export type MovingPlayerCtx = { self: MovingPlayer, environment: BooleanEnvironment }
 
 export type MovingPlayerMsg =
@@ -11,16 +11,18 @@ export type MovingPlayerMsg =
     | { type: "stop" }
     | { type: "teleport", position: Vec2 }
     | { type: "toggleGhost" }
+    | { type: "sprint", factor: number }
 
-export function MovingPlayerGame(playerSpeed = 1): Game<MovingPlayerMsg, MovingPlayerCtx, MovingPlayer> {
+export function MovingPlayerGame(playerSpeed = 1, maxSprint = 2): Game<MovingPlayerMsg, MovingPlayerCtx, MovingPlayer> {
     return {
         initial() {
-            return { pos: { x: 0, y: 0 }, direction: { x: 1, y: 0 }, lastDirection: { x: 1, y: 0 }, velocity: 0, ghost: false }
+            return { pos: { x: 0, y: 0 }, direction: { x: 1, y: 0 }, lastDirection: { x: 1, y: 0 }, velocity: 0, speedFactor: 1, ghost: false }
         },
         create(ctx) {
             return {
                 update(time: number = 1) {
-                    const target = add(ctx.self.pos, scale(ctx.self.direction, ctx.self.velocity * time / 1000))
+                    const speed = ctx.self.velocity * (ctx.self.speedFactor ?? 1)
+                    const target = add(ctx.self.pos, scale(ctx.self.direction, speed * time / 1000))
                     if (!ctx.self.ghost) {
                         ctx.self.pos = ctx.environment.canMove(ctx.self.pos, target)
                     } else {
@@ -44,6 +46,9 @@ export function MovingPlayerGame(playerSpeed = 1): Game<MovingPlayerMsg, MovingP
                         case 'toggleGhost':
                             ctx.self.ghost = !ctx.self.ghost
                             break;
+                        case 'sprint':
+                            ctx.self.speedFactor = Math.max(1, msg.factor)
+                            break;
                     }
                 },
                 getState() { return ctx }
@@ -51,6 +56,8 @@ export function MovingPlayerGame(playerSpeed = 1): Game<MovingPlayerMsg, MovingP
         },
         permit: (msg: MovingPlayerMsg, sender: Sender) => {
             if (msg.type === "toggleGhost") { return sender.role === "teacher" }
+            if (msg.type === "teleport") { return sender.role === "teacher" }
+            if (msg.type === "sprint") { return msg.factor <= maxSprint || sender.role === "teacher" }
             return true
         }
     }
