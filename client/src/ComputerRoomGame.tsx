@@ -100,7 +100,7 @@ function ComputerRoomGame(props: { userName: () => string, role: () => Role | nu
                         <QuestionAdmin state={state.quiz} send={m => send({ type: "quiz", content: m })} />
                     </Dropdown>
                 </Show>
-                <QuestionOverlay state={state.quiz} me={me} send={m => send({ type: "quiz", content: m })} />
+                <QuestionOverlay state={state.quiz} me={me} role={props.role} send={m => send({ type: "quiz", content: m })} />
                 <Overlay />
                 <div class="stage" ref={stage}>
                     <svg
