@@ -11,18 +11,22 @@ export async function createSyncedStore<MSGType, StateType>(
     joinMsg: (player: string) => MSGType | null = () => null,
     removeMsg: (player: string) => MSGType | null = () => null,
     roleOf: (player: string) => Role | null,
-    authenticate: (req: IncomingMessage) => string | null = () => null,
+    authenticate: (req: IncomingMessage) => { user: string, token: string } | null = () => null,
 ) {
     const wss = new WebSocketServer({
         server,
         verifyClient: ({ req }, callback) => {
-            const userId = authenticate(req);
-            if (userId === null) { callback(false, 401, 'Unauthorized'); return; }
-            (req as any).userId = userId;
+            const auth = authenticate(req);
+            if (auth === null) { callback(false, 401, 'Unauthorized'); return; }
+            (req as any).userId = auth.user;
+            (req as any).token = auth.token;
             callback(true);
         },
     });
-    const connections = new Map<string, WebSocket>(); // userId -> live connection
+    // Keyed by session token, not by user name: one browser = one session, so a
+    // second browser logging in as someone else must not evict this one.
+    const connections = new Map<string, WebSocket>();   // sessionToken -> live connection
+    const tokensOf = new Map<string, Set<string>>();    // userId -> its live tokens
 
 
     const state = await loadJSON(backupLocation, gameSpec.initial())
@@ -101,14 +105,17 @@ export async function createSyncedStore<MSGType, StateType>(
 
     wss.on('connection', (ws, req) => {
         const userId = (req as any).userId as string;
+        const token = (req as any).token as string;
         (ws as any).userId = userId;
 
-        // if this user already has a live connection, close it
-        const existing = connections.get(userId);
+        // only evict a socket holding the *same* session
+        const existing = connections.get(token);
         if (existing && existing.readyState === WebSocket.OPEN) {
             existing.close(4001, 'logged in elsewhere');
         }
-        connections.set(userId, ws);
+        connections.set(token, ws);
+        if (!tokensOf.has(userId)) tokensOf.set(userId, new Set());
+        tokensOf.get(userId)!.add(token);
 
         join(userId)
 
@@ -121,16 +128,25 @@ export async function createSyncedStore<MSGType, StateType>(
         });
         ws.on('close', () => {
             // remove(userId) //TODO: connection close should not terminate user, so that they can relog into their old state
-            if (connections.get(userId) === ws) connections.delete(userId);
+            if (connections.get(token) === ws) {
+                connections.delete(token);
+                const ts = tokensOf.get(userId);
+                ts?.delete(token);
+                if (ts && ts.size === 0) tokensOf.delete(userId);
+            }
         });
     });
 
+    /** Closes every live socket belonging to this user, across all sessions. */
     const disconnectUser = (userId: string, code = 4000, reason = 'logged out') => {
-        const existing = connections.get(userId);
-        if (existing && existing.readyState === WebSocket.OPEN) {
-            existing.close(code, reason);
+        for (const token of tokensOf.get(userId) ?? []) {
+            const existing = connections.get(token);
+            if (existing && existing.readyState === WebSocket.OPEN) {
+                existing.close(code, reason);
+            }
+            connections.delete(token);
         }
-        connections.delete(userId);
+        tokensOf.delete(userId);
     };
 
     return { disconnectUser, saveState };

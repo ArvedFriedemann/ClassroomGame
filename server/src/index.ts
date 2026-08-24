@@ -91,6 +91,7 @@ const httpServer = createServer(async (req, res) => {
             res.end(JSON.stringify({ ok: false, reason: "invalid credentials" }));
             return
         }
+        synchedStore.disconnectUser(name, 4002, 'session replaced');
         res.writeHead(200, {
             'Set-Cookie': `session=${token}; HttpOnly; Path=/; SameSite=Strict`,
             'Content-Type': 'application/json',
@@ -207,7 +208,11 @@ const httpServer = createServer(async (req, res) => {
 //         state.count++
 //     }
 // },
-//     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
+//     (req) => {
+    //     const token = parseCookies(req.headers.cookie).session ?? '';
+    //     const user = loginState.getUserFromToken(token);
+    //     return user === null ? null : { user, token };
+    // }
 // );
 
 // const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
@@ -216,7 +221,11 @@ const httpServer = createServer(async (req, res) => {
 //     playerJoined,
 //     playerLeft,
 //     (u) => loginState.roleOf(u),
-//     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
+//     (req) => {
+    //     const token = parseCookies(req.headers.cookie).session ?? '';
+    //     const user = loginState.getUserFromToken(token);
+    //     return user === null ? null : { user, token };
+    // }
 // )
 
 const level = loadLevel(readFileSync(new URL("../../shared/Assets/ComputerLevel.svg?raw", import.meta.url), "utf8"), parseSVG);
@@ -225,7 +234,11 @@ const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
     playerJoined,
     playerLeft,
     (u) => loginState.roleOf(u),
-    (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
+    (req) => {
+        const token = parseCookies(req.headers.cookie).session ?? '';
+        const user = loginState.getUserFromToken(token);
+        return user === null ? null : { user, token };
+    }
 )
 
 
