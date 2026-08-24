@@ -37,4 +37,21 @@
 
 /* --- interaction -------------------------------------------------------- */
 
-.highlight { filter: brightness(1.35); }
+/* .highlight { filter: brightness(1.35); } */
+
+.highlight {
+    --glow: 0.5px;                       /* user units! start small, tune to your level */
+    --glow-color: #ff8c1a;
+    filter: brightness(1.15)
+            drop-shadow(0 0 var(--glow) var(--glow-color))
+            drop-shadow(0 0 calc(var(--glow) * 2.5) var(--glow-color));
+    animation: glow-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes glow-pulse {
+    from { filter: brightness(1.1)
+                   drop-shadow(0 0 var(--glow) var(--glow-color)); }
+    to   { filter: brightness(1.3)
+                   drop-shadow(0 0 var(--glow) var(--glow-color))
+                   drop-shadow(0 0 calc(var(--glow) * 3) var(--glow-color)); }
+}

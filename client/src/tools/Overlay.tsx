@@ -29,9 +29,11 @@ export function useOverlay() {
                     <div class="overlay-backdrop" onClick={close}>
                         <div class="overlay-panel" onClick={(e) => e.stopPropagation()}>
                             <button class="overlay-close" onClick={close}>✗</button>
-                            {typeof c() === "string"
-                                ? <p class="overlay-text">{c() as string}</p>
-                                : c()}
+                            <div class="overlay-body">
+                                {typeof c() === "string"
+                                    ? <p class="overlay-text">{c() as string}</p>
+                                    : c()}
+                            </div>
                         </div>
                     </div>
                 )}

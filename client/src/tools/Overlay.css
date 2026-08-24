@@ -8,27 +8,31 @@
 }
 
 .overlay-panel {
-    position: relative;
+    display: flex;
+    flex-direction: column;
     max-width: min(60ch, 90vw);
     max-height: 80vh;
-    overflow: auto;
-    padding: 1.5rem 2rem;
+    padding: 0.5rem 1.5rem 1.5rem;
     border-radius: 0.5rem;
     background: #1b1e28;
     color: #c8cede;
 }
 
+.overlay-body {
+    overflow: auto;
+}
+
 .overlay-text {
     margin: 0;
-    white-space: pre-wrap;   /* keeps your linebreaks */
+    white-space: pre-wrap;
 }
 
 .overlay-close {
-    position: absolute;
-    top: 0.4rem;
-    right: 0.6rem;
+    align-self: flex-end;
+    margin-right: -0.8rem;
     background: none;
     border: none;
     color: inherit;
+    font-size: 1.2rem;
     cursor: pointer;
 }
