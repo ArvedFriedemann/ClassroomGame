@@ -14,11 +14,6 @@ export function useCamera(viewH: () => number, pos: () => Vec2, viewport: () => 
         onCleanup(() => ro.disconnect())
     }
 
-    const clampAxis = (want: number, lo: number, span: number, size: number) =>
-        size >= span
-            ? lo + (span - size) / 2                       // view exceeds level: centre it
-            : Math.min(Math.max(want, lo), lo + span - size)
-
     return {
         stage,
         camera: () => {
@@ -27,15 +22,10 @@ export function useCamera(viewH: () => number, pos: () => Vec2, viewport: () => 
                 ?? { x: vp.vx + vp.vw / 2, y: vp.vy + vp.vh / 2 }
             const { w: cw, h: ch } = box()
 
-            let h = viewH()
-            let w = h * (cw / ch)
+            const h = viewH()
+            const w = h * (cw / ch)
 
-            // don't let the view be wider than the level unless it has to be
-            if (w > vp.vw) { w = vp.vw; h = w * (ch / cw) }
-
-            const x = clampAxis(p.x - w / 2, vp.vx, vp.vw, w)
-            const y = clampAxis(p.y - h / 2, vp.vy, vp.vh, h)
-            return `${x} ${y} ${w} ${h}`
+            return `${p.x - w / 2} ${p.y - h / 2} ${w} ${h}`
         }
     }
 }

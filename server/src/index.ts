@@ -210,7 +210,16 @@ const httpServer = createServer(async (req, res) => {
 //     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 // );
 
-const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
+// const level = loadLevel(readFileSync(new URL("../../shared/Assets/Level.svg?raw", import.meta.url), "utf8"), parseSVG);
+// const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
+//     GAME_FILE,
+//     playerJoined,
+//     playerLeft,
+//     (u) => loginState.roleOf(u),
+//     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
+// )
+
+const level = loadLevel(readFileSync(new URL("../../shared/Assets/ComputerLevel.svg?raw", import.meta.url), "utf8"), parseSVG);
 const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
     GAME_FILE,
     playerJoined,
@@ -218,7 +227,6 @@ const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
     (u) => loginState.roleOf(u),
     (req) => loginState.getUserFromToken(parseCookies(req.headers.cookie).session ?? '')
 )
-
 
 
 

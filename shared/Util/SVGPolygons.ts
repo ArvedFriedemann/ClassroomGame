@@ -30,8 +30,12 @@ function pathToPolygons(d: string): Polygon[] {
     let i = 0
 
     const num = () => Number(tokens[i++])
+    const skip = (n: number) => { i += n }
     const push = (p: Vec2) => { current.push(p); cursor = p }
     const flush = () => { if (current.length >= 2) polys.push(current); current = [] }
+
+    const abs = (): Vec2 => ({ x: num(), y: num() })
+    const rel = (): Vec2 => ({ x: cursor.x + num(), y: cursor.y + num() })
 
     while (i < tokens.length) {
         if (IS_CMD.test(tokens[i])) cmd = tokens[i++]
@@ -39,15 +43,28 @@ function pathToPolygons(d: string): Polygon[] {
         else if (cmd === "m") cmd = "l"
 
         switch (cmd) {
-            case "M": { flush(); start = { x: num(), y: num() }; push(start); break }
-            case "m": { flush(); start = { x: cursor.x + num(), y: cursor.y + num() }; push(start); break }
-            case "L": push({ x: num(), y: num() }); break
-            case "l": push({ x: cursor.x + num(), y: cursor.y + num() }); break
+            case "M": { flush(); start = abs(); push(start); break }
+            case "m": { flush(); start = rel(); push(start); break }
+            case "L": push(abs()); break
+            case "l": push(rel()); break
             case "H": push({ x: num(), y: cursor.y }); break
             case "h": push({ x: cursor.x + num(), y: cursor.y }); break
             case "V": push({ x: cursor.x, y: num() }); break
             case "v": push({ x: cursor.x, y: cursor.y + num() }); break
             case "Z": case "z": { flush(); cursor = start; break }
+
+            // curves: discard the control points, keep the endpoint
+            case "C": skip(4); push(abs()); break    // x1 y1 x2 y2 x y
+            case "c": skip(4); push(rel()); break
+            case "S": skip(2); push(abs()); break    // x2 y2 x y
+            case "s": skip(2); push(rel()); break
+            case "Q": skip(2); push(abs()); break    // x1 y1 x y
+            case "q": skip(2); push(rel()); break
+            case "T": push(abs()); break             // x y
+            case "t": push(rel()); break
+            case "A": skip(5); push(abs()); break    // rx ry rot large sweep x y
+            case "a": skip(5); push(rel()); break
+
             default: throw new Error(`Unsupported path command: ${cmd}`)
         }
     }
