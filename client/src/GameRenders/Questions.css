@@ -17,3 +17,11 @@
     bottom: 1rem;
     z-index: 200;
 }
+
+.question-overlay .prompt {
+    overflow-y: auto;
+    min-height: 0;      /* flex items default to min-content; without this it won't shrink */
+    margin: 0;
+}
+.question-overlay textarea,
+.question-overlay .question-actions { flex: none; }
