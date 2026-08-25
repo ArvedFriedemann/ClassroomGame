@@ -62,7 +62,7 @@ export const PricingGame = (layers: Family<XmlElement>) => {
         {
             control: ControlGame(board),
             player: GameFamily(
-                MovingPlayerGame(32),
+                MovingPlayerGame(32,undefined,{x: 90, y: 90}),
                 (ctx: MovingPlayersCtx) => ctx.players,
                 movingPlayerContext,
             ),

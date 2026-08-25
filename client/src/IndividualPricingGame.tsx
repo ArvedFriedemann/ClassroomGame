@@ -67,6 +67,72 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
     let svgEl!: SVGSVGElement
     const addInteraction = useInteractionEvent(me, () => state.player[me()]?.pos, () => svgEl)
 
+    addInteraction(
+        layers["Phone"],
+        shows(
+            "Unsere Geräte verraten ständig etwas über uns. " +
+            "Ein Handy verbindet sich zum Beispiel mit Mobilfunkmasten. " +
+            "Wenn man weiß, mit welchem Sendemast sich ein Handy verbindet, " +
+            "kann man ungefähr herausfinden, wo es sich befindet. " +
+            "Auch WLAN, Bluetooth und andere Verbindungen können Informationen über unser Gerät preisgeben. " +
+            "Je nachdem, wie ein Gerät eingestellt ist, können dabei sogar der Name des Geräts oder andere persönliche Informationen sichtbar werden."
+        )
+    )
+
+    addInteraction(
+        layers["ID"],
+        shows(
+            "Viele Informationen geben wir freiwillig weiter: zum Beispiel unseren Namen, " +
+            "unsere Adresse, Telefonnummer oder unser Geburtsdatum. " +
+            "Das machen wir etwa, wenn wir etwas bestellen, ein Konto erstellen oder unser Alter bestätigen. " +
+            "Wir müssen uns aber darauf verlassen, dass diese Daten sicher aufbewahrt werden. " +
+            "Wird eine Firma gehackt, können Daten gestohlen und im Internet veröffentlicht werden. " +
+            "Manchmal geben Firmen Daten auch an andere Unternehmen weiter. " +
+            "Das kann sogar passieren, weil wir beim Erstellen eines Kontos etwas übersehen und einer solchen Nutzung zustimmen."
+        )
+    )
+
+    addInteraction(
+        layers["Friends"],
+        shows(
+            "Nicht nur wir selbst verraten Informationen über uns. " +
+            "Auch unsere Freunde und andere Menschen können Informationen über uns weitergeben. " +
+            "Ein Foto, ein markierter Ort oder ein Beitrag kann zum Beispiel zeigen, " +
+            "mit wem wir befreundet sind, wo wir waren oder was wir gerade machen. " +
+            "Wenn man weiß, mit wem jemand befreundet ist, kann man daraus manchmal sogar etwas über diese Person ableiten. " +
+            "Unsere Daten können also auch durchsickern, obwohl wir selbst gar nichts gepostet haben."
+        )
+    )
+
+    addInteraction(
+        layers["Shop"],
+        shows(
+            "Unser Kaufverhalten verrät erstaunlich viel über uns. " +
+            "Was kaufen wir? Was schauen wir uns an? Was legen wir in den Warenkorb und kaufen es dann doch nicht? " +
+            "Auch wie viel wir normalerweise ausgeben und welche Produkte wir miteinander vergleichen, kann gespeichert werden. " +
+            "Aus diesen Informationen können Firmen vermuten, was uns interessiert oder wie viel wir bereit sind zu bezahlen. " +
+            "Diese Daten werden dann zum Beispiel genutzt, um Werbung und Angebote gezielt an uns anzupassen."
+        )
+    )
+
+    addInteraction(
+        layers["Internet"],
+        shows(
+            "Im Internet hinterlassen wir ständig Spuren. " +
+            "Webseiten können zum Beispiel erkennen, welches Gerät sie besucht, welche Seite wir vorher geöffnet haben " +
+            "und welche Seiten wir anklicken. Auch unsere IP-Adresse kann dabei sichtbar werden. " +
+            "Cookies und andere Tracking-Techniken können dabei helfen, unsere Aktivitäten wiederzuerkennen. " +
+            "Selbst wenn wir nichts schreiben oder posten, kann also eine Menge darüber gesammelt werden, was wir im Internet tun."
+        )
+    )
+
+    // addInteraction(layers["Phone"], shows("Unsere Geräte senden ständig Daten, um sich mit etwas zu verbinden. Sie können teilweise dadurch getrackt werden, dass sie sich automatisch mit dem nächsten Sendemast verbinden. Dadurch, dass man weis, wo der Sendemast ist weis man ebenfalls, dass das Gerät nicht weit entfernt sein kann. Auch senden unsere Geräte Login-Daten, um sich beispielsweise mit einem WLAN automatisch zu verbinden. Wenn unsere Geräte falsch konfiguriert sind, können sie dabei auch unsere Namen preisgeben."))
+    // addInteraction(layers["ID"], shows("Viele Informationen geben wir erstmal freiwillig her. Zum Beispiel eine Adresse, um sich etwas aus dem Internet zu bestellen, eine Telefonnummer, um für jemanden erreichbar zu werden oder ein Geburtsdatum, um unser Alter zu bestätigen. Nicht immer bleiben diese Daten aber bei der Firma oder Institution. Wenn eine Firma gehacked wird können die Daten frei Zugänglich im Internet landen. Manche Firmen verkaufen die Daten auch, wenn man hierzu (versehentlich) zustimmt."))
+    // addInteraction(layers["Friends"], shows("Selbst wenn wir keine Information nach außen geben: Unser Freundeskreis sended ebenfalls viele Daten. Man muss nun nurnoch wissen, mit wem man befreundet ist, beispielsweise über Social Media, und man kann eine Menge Ahnen über eine Person."))
+    // addInteraction(layers["Shop"], shows("Über unser Kaufverhalten senden wir sehr viele Informationen über uns: Was wir gerne haben wollen oder dringend brauchen oder wie wir uns für ein Produkt entscheiden. Diese Daten werden oft automatisch genutzt um uns zu bestimmtem Kaufverhalten zu bewegen."))
+    // addInteraction(layers["Internet"], shows("Im internet hinterlassen wir überall spuren. Unsere Geräte sind mit nachvollziehbaren Addressen versehen, worüber sie getracked werden können. Prinzipiell kann jede Interaktion mit dem Internet als Daten über uns anfallen."))
+
+
     // --- one counter per shop -----------------------------------------------
 
     const Counter = (shop: ShopId) => (
@@ -103,7 +169,7 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
         addInteraction(layers[shop], () => {
             send(shopperInput(me(), { type: "enter", shop }))
             const tags = state.shopper[me()].quotes
-            for(const t in tags){
+            for (const t in tags) {
                 delete (tags[t])
             }
             show(Counter(shop))
@@ -137,36 +203,36 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
             }>
                 <Show when={props.role() === "teacher"} >
                     <div class={"flex-container-light"}>
-                    <Dropdown label={"Bewegung"}>
-                        <button onClick={() => send(playerInput(me(), { type: "toggleGhost" }))}>
-                            Ghost
-                            <Show when={state.player[me()]?.ghost} fallback={"✗"}>✓</Show>
-                        </button>
-                    </Dropdown>
-                    <Dropdown label={"Spiel"}>
-                        <button onClick={() => send(control("phase", "lobby"))}>
-                            Vorbereitung {phase() === "lobby" ? "✓" : ""}
-                        </button>
-                        <button onClick={() => send(control("phase", "shopping"))}>
-                            Einkaufen starten {phase() === "shopping" ? "✓" : ""}
-                        </button>
-                        <button onClick={() => send(control("phase", "reveal"))}>
-                            Auflösung {phase() === "reveal" ? "✓" : ""}
-                        </button>
-                        <button onClick={() => {
-                            Object.keys(state.shopper).forEach(k => send(resetShopper(k)))
-                            send(control("phase", "lobby"))
-                        }}>
-                            Neue Runde
-                        </button>
-                        <button onClick={() => send(control("door", !state.control.door))}>
-                            Tür
-                            <Show when={state.control.door} fallback={" ✗"}> ✓</Show>
-                        </button>
-                    </Dropdown>
-                    <Dropdown label={"Fragen"}>
-                        <QuestionAdmin state={state.quiz} send={m => send({ type: "quiz", content: m })} />
-                    </Dropdown>
+                        <Dropdown label={"Bewegung"}>
+                            <button onClick={() => send(playerInput(me(), { type: "toggleGhost" }))}>
+                                Ghost
+                                <Show when={state.player[me()]?.ghost} fallback={"✗"}>✓</Show>
+                            </button>
+                        </Dropdown>
+                        <Dropdown label={"Spiel"}>
+                            <button onClick={() => send(control("phase", "lobby"))}>
+                                Vorbereitung {phase() === "lobby" ? "✓" : ""}
+                            </button>
+                            <button onClick={() => send(control("phase", "shopping"))}>
+                                Einkaufen starten {phase() === "shopping" ? "✓" : ""}
+                            </button>
+                            <button onClick={() => send(control("phase", "reveal"))}>
+                                Auflösung {phase() === "reveal" ? "✓" : ""}
+                            </button>
+                            <button onClick={() => {
+                                Object.keys(state.shopper).forEach(k => send(resetShopper(k)))
+                                send(control("phase", "lobby"))
+                            }}>
+                                Neue Runde
+                            </button>
+                            <button onClick={() => send(control("door", !state.control.door))}>
+                                Tür
+                                <Show when={state.control.door} fallback={" ✗"}> ✓</Show>
+                            </button>
+                        </Dropdown>
+                        <Dropdown label={"Fragen"}>
+                            <QuestionAdmin state={state.quiz} send={m => send({ type: "quiz", content: m })} />
+                        </Dropdown>
                     </div>
                 </Show>
                 <QuestionOverlay state={state.quiz} me={me} role={props.role} send={m => send({ type: "quiz", content: m })} />

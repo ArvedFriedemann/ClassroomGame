@@ -13,10 +13,10 @@ export type MovingPlayerMsg =
     | { type: "toggleGhost" }
     | { type: "sprint", factor: number }
 
-export function MovingPlayerGame(playerSpeed = 1, maxSprint = 2): Game<MovingPlayerMsg, MovingPlayerCtx, MovingPlayer> {
+export function MovingPlayerGame(playerSpeed = 1, maxSprint = 2, home = {x:0, y:0}): Game<MovingPlayerMsg, MovingPlayerCtx, MovingPlayer> {
     return {
         initial() {
-            return { pos: { x: 0, y: 0 }, direction: { x: 1, y: 0 }, lastDirection: { x: 1, y: 0 }, velocity: 0, speedFactor: 1, ghost: false }
+            return { pos: home, direction: { x: 1, y: 0 }, lastDirection: { x: 1, y: 0 }, velocity: 0, speedFactor: 1, ghost: false }
         },
         create(ctx) {
             return {

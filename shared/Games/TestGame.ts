@@ -30,7 +30,7 @@ export const TestGame = (layers: { [s: string]: XmlElement }) => {
     return GameProd<Gametype>(
         {
             player: GameFamily(
-                MovingPlayerGame(32),
+                MovingPlayerGame(32, undefined, {x: 200, y: 50}),
                 (ctx: MovingPlayersCtx) => ctx.players,
                 movingPlayerContext,
             ),
