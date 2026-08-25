@@ -8,6 +8,7 @@ import { usePlayerControls } from "./GameControls/PlayerControls.ts";
 import {
     PricingGame, shoppingMall,
     playerInput, shopperInput, control,
+    resetShopper,
 } from "../../shared/Games/PricingGame.ts"
 import { type ItemId, type ShopId } from "../../shared/Games/Shopping.ts"
 
@@ -23,6 +24,8 @@ import { useInteractionEvent } from "./GameControls/InteractionEvent.ts";
 import { type Role } from "../../shared/GameClasses/Roles.ts"
 import { Dropdown } from "./tools/Dropdown.tsx";
 import { useOverlay, type OverlayContent } from "./tools/Overlay.tsx";
+import { QuestionAdmin } from "./GameRenders/QuestionAdmin.tsx";
+import { QuestionOverlay } from "./GameRenders/QuestionOverlay.tsx";
 
 const MIN: Vec2 = { x: 0, y: 0 };
 const market = shoppingMall;
@@ -97,13 +100,20 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
     )
 
     for (const shop in market.shops)
-        addInteraction(layers[shop], shows(Counter(shop)))
+        addInteraction(layers[shop], () => {
+            send(shopperInput(me(), { type: "enter", shop }))
+            const tags = state.shopper[me()].quotes
+            for(const t in tags){
+                delete (tags[t])
+            }
+            show(Counter(shop))
+        })
 
     // --- the reveal ---------------------------------------------------------
 
     const markupOf = (item: ItemId): number => {
         const n = my()?.interest[item] ?? 0
-        return Math.round((Math.min(1 + market.markupPerAsk * n, market.maxMarkup) - 1) * 100)
+        return Math.round((market.markupPerAsk * n) * 100)
     }
 
     const [zoom, setZoom] = createSignal<number>(200)
@@ -125,7 +135,8 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
                     </Match>
                 </Switch>
             }>
-                <Show when={props.role() === "teacher"}>
+                <Show when={props.role() === "teacher"} >
+                    <div class={"flex-container-light"}>
                     <Dropdown label={"Bewegung"}>
                         <button onClick={() => send(playerInput(me(), { type: "toggleGhost" }))}>
                             Ghost
@@ -142,12 +153,23 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
                         <button onClick={() => send(control("phase", "reveal"))}>
                             Auflösung {phase() === "reveal" ? "✓" : ""}
                         </button>
+                        <button onClick={() => {
+                            Object.keys(state.shopper).forEach(k => send(resetShopper(k)))
+                            send(control("phase", "lobby"))
+                        }}>
+                            Neue Runde
+                        </button>
                         <button onClick={() => send(control("door", !state.control.door))}>
                             Tür
                             <Show when={state.control.door} fallback={" ✗"}> ✓</Show>
                         </button>
                     </Dropdown>
+                    <Dropdown label={"Fragen"}>
+                        <QuestionAdmin state={state.quiz} send={m => send({ type: "quiz", content: m })} />
+                    </Dropdown>
+                    </div>
                 </Show>
+                <QuestionOverlay state={state.quiz} me={me} role={props.role} send={m => send({ type: "quiz", content: m })} />
 
                 <Show when={phase() === "shopping" && my()}>
                     <div class="wallet">

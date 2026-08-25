@@ -44,10 +44,33 @@ export type Shopper = {
     log: LogEntry[]
 }
 
-export const priceOf = (m: Market, sh: Shopper, shop: ShopId, item: ItemId): number => {
-    const markup = Math.min(1 + m.markupPerAsk * (sh.interest[item] ?? 0), m.maxMarkup)
-    return Math.round(m.items[item].price * m.shops[shop].factor * markup)
+ 
+/**
+ * A shop's margin on one item: scattered but fixed, so comparing keeps paying
+ * off all game and re-asking is never a lottery. The salt is picked so that
+ * each of the four shops is cheapest for exactly one of the four items.
+ */
+const SALT = 327010
+ 
+const marginOf = (m: Market, shop: ShopId, item: ItemId): number => {
+    let h = SALT
+    for (const ch of `${shop}/${item}`) {
+        h = (h ^ ch.charCodeAt(0)) >>> 0
+        h = Math.imul(h, 16777619) >>> 0
+    }
+    return 1 + 0.2 * (2 * ((h % 1000) / 1000) - 1)
 }
+ 
+export const priceOf = (m: Market, sh: Shopper, shop: ShopId, item: ItemId): number => {
+    const markup = 1 + m.markupPerAsk * (sh.interest[item] ?? 0)
+    return Math.round(m.items[item].price * marginOf(m, shop, item) * markup)
+}
+
+// export const priceOf = (m: Market, sh: Shopper, shop: ShopId, item: ItemId): number => {
+//     const markup = 1 + m.markupPerAsk * (sh.interest[item] ?? 0) // Math.min(1 + m.markupPerAsk * (sh.interest[item] ?? 0), m.maxMarkup) //no maximum to keep it simple
+//     const noise = (Math.random() - 0.5) * 1.5 * m.items[item].price
+//     return Math.round(m.items[item].price * m.shops[shop].factor * markup + noise) 
+// }
 
 /** Items still missing from the shopping list. */
 export const missing = (sh: Shopper): Family<number> => {
@@ -77,6 +100,8 @@ const quote = (sh: Shopper, shop: ShopId, item: ItemId, price: number) => {
 // ---------------------------------------------------------------------------
 
 export type ShopperMsg =
+    | { type: "reset" }
+    | { type: "enter"; shop: ShopId; }
     | { type: "ask"; shop: ShopId; item: ItemId }
     | { type: "buy"; shop: ShopId; item: ItemId }
 
@@ -95,9 +120,30 @@ export const ShopperGame = (m: Market): Game<ShopperMsg, ShopperCtx, Shopper> =>
     create: (ctx) => ({
         update: () => { },
         receive: (msg) => {
-            if (!ctx.active()) return
             const sh = ctx.self
+
+            if (msg.type === "reset") {
+                sh.money = m.startMoney
+                for (const i in sh.inventory) sh.inventory[i] = 0//delete sh.inventory[i]
+                for (const i in sh.interest) sh.interest[i] = 0//delete sh.interest[i]
+                for (const i in sh.quotes) delete sh.quotes[i]
+                for (const i in sh.list) delete sh.list[i]
+                for (const i in m.list) sh.list[i] = m.list[i]
+                sh.log.length = 0
+                return
+            }
+            if (!ctx.active()) return
+
             switch (msg.type) {
+                case "enter": {
+                    // remove all offers on enter
+                    const tags = sh.quotes[msg.shop]
+                    for(const t in tags){
+                        delete (tags[t])
+                    }
+                    break
+                }
+
                 case "ask": {
                     // Quoted first, noted after: this offer is honest, and the
                     // price you just moved is the one at the *next* counter.
@@ -123,5 +169,5 @@ export const ShopperGame = (m: Market): Game<ShopperMsg, ShopperCtx, Shopper> =>
         },
         getState: () => ctx,
     }),
-    slow: "*",
+    // slow: "*",
 })

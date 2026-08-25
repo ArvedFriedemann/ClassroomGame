@@ -119,6 +119,10 @@ export const playerInput = (key: string, content: MovingPlayerMsg): PricingGameM
 export const shopperInput = (key: string, content: ShopperMsg): PricingGameMsg =>
     ({ type: "shopper", content: { kind: "msg", key, content } })
 
+/** Clears one shopper's wallet, purchases and file back to the start. */
+export const resetShopper = (key: string): PricingGameMsg =>
+    ({ type: "shopper", content: { kind: "msg", key, content: { type: "reset" } } })
+
 export const control = <K extends keyof Board & string>(
     key: K,
     value: Board[K],
@@ -140,10 +144,10 @@ export const shoppingMall: Market = {
         ticket: { name: "Konzertticket", price: 45 },
     },
     shops: {
-        ring: { name: "Markt am Ring", factor: 0.85 },
+        ring: { name: "Markt am Ring", factor: 1 },
         city: { name: "City-Kauf", factor: 1 },
-        sparhaus: { name: "Sparhaus", factor: 1.15 },
-        ecke: { name: "Ecke 12", factor: 1.3 },
+        sparhaus: { name: "Sparhaus", factor: 1 },
+        ecke: { name: "Ecke 12", factor: 1 },
     },
     list: { kopfhoerer: 1, sneaker: 1, huelle: 1, ticket: 1 },
     startMoney: 220,
