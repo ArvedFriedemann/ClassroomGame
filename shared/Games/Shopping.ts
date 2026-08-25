@@ -39,11 +39,8 @@ export type Shopper = {
      * missing index is the whole point of the game.
      */
     interest: Family<number>
-    /**
-     * The offers on the table right now, item -> price. Cleared on entering a
-     * shop: an offer is worth nothing once you have walked out of the door.
-     */
-    offers: Family<number>
+    /** shop -> item -> the price this person was quoted. Only asking fills it. */
+    quotes: Family<Family<number>>
     log: LogEntry[]
 }
 
@@ -70,14 +67,16 @@ const note = (sh: Shopper, item: ItemId) => {
     sh.interest[item] = (sh.interest[item] ?? 0) + 1
 }
 
-
+const quote = (sh: Shopper, shop: ShopId, item: ItemId, price: number) => {
+    const tags = (sh.quotes[shop] ??= {})
+    tags[item] = price
+}
 
 // ---------------------------------------------------------------------------
 // The leaf game: one student's shopping trip
 // ---------------------------------------------------------------------------
 
 export type ShopperMsg =
-    | { type: "enter"; shop: ShopId }
     | { type: "ask"; shop: ShopId; item: ItemId }
     | { type: "buy"; shop: ShopId; item: ItemId }
 
@@ -90,7 +89,7 @@ export const ShopperGame = (m: Market): Game<ShopperMsg, ShopperCtx, Shopper> =>
         list: { ...m.list },
         inventory: {},
         interest: {},
-        offers: {},
+        quotes: {},
         log: [],
     }),
     create: (ctx) => ({
@@ -99,23 +98,20 @@ export const ShopperGame = (m: Market): Game<ShopperMsg, ShopperCtx, Shopper> =>
             if (!ctx.active()) return
             const sh = ctx.self
             switch (msg.type) {
-                case "enter":
-                    sh.offers = {}
-                    break
-
                 case "ask": {
                     // Quoted first, noted after: this offer is honest, and the
                     // price you just moved is the one at the *next* counter.
                     const price = priceOf(m, sh, msg.shop, msg.item)
-                    sh.offers[msg.item] = price
+                    quote(sh, msg.shop, msg.item, price)
                     note(sh, msg.item)
                     sh.log.push({ shop: msg.shop, item: msg.item, price, bought: false })
                     break
                 }
 
                 case "buy": {
-                    // An offer is binding while you are standing in the shop.
-                    const price = sh.offers[msg.item] ?? priceOf(m, sh, msg.shop, msg.item)
+                    // A quote is binding — they pay the number they were shown.
+                    const price = sh.quotes[msg.shop]?.[msg.item]
+                        ?? priceOf(m, sh, msg.shop, msg.item)
                     if (price > sh.money) return
                     sh.money -= price
                     sh.inventory[msg.item] = (sh.inventory[msg.item] ?? 0) + 1
