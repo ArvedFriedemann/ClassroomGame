@@ -1,0 +1,152 @@
+import {
+    GameProd,
+    GameFamily,
+    type Msgs,
+    type Family,
+    type FamilyMessage,
+} from "../GameClasses/Game"
+import { ControlGame, set, type ControlCtx, type ControlMsg } from "../GameClasses/Control"
+import {
+    MovingPlayerGame,
+    movingPlayerContext,
+    type MovingPlayer,
+    type MovingPlayerMsg,
+    type MovingPlayersCtx,
+} from "./MovingPlayers"
+import { polygonEnvironment } from "../Util/Polygons"
+import { parsePolygons } from "../Util/SVGPolygons"
+import type { XmlElement } from "../Util/XmlElements"
+import { Questions, type QuestionsCtx, type QuestionsMsg, type QuestionsState } from "./Questions"
+import {
+    ShopperGame,
+    type Market,
+    type Shopper,
+    type ShopperMsg,
+} from "./Shopping"
+
+// ---------------------------------------------------------------------------
+// The teacher's panel.
+// ---------------------------------------------------------------------------
+
+export type Board = {
+    phase: "lobby" | "shopping" | "reveal"
+    /** The "Door" layer blocks while this is false. */
+    door: boolean
+}
+
+const board: Board = { phase: "lobby", door: false }
+
+export type ShoppersCtx = { shoppers: Family<Shopper>; control: Board }
+
+type Gametype = {
+    control: { msg: ControlMsg<Board>; state: ControlCtx<Board>; own: Board }
+    player: {
+        msg: FamilyMessage<MovingPlayerMsg>
+        state: MovingPlayersCtx
+        own: Family<MovingPlayer>
+    }
+    shopper: { msg: FamilyMessage<ShopperMsg>; state: ShoppersCtx; own: Family<Shopper> }
+    quiz: { msg: QuestionsMsg; state: QuestionsCtx; own: QuestionsState }
+}
+
+export const PricingGame = (layers: Family<XmlElement>) => {
+    // The door is an obstacle cut out of the walkable floor, not more floor —
+    // and one solver handles both, so a slide along a wall can't tunnel in.
+    const floor = parsePolygons(layers["Walls"])
+    const doorOpen = polygonEnvironment(floor)
+    const doorShut = polygonEnvironment(floor, parsePolygons(layers["Door"]))
+
+    const shopper = ShopperGame(shoppingMall)
+
+    return GameProd<Gametype>(
+        {
+            control: ControlGame(board),
+            player: GameFamily(
+                MovingPlayerGame(32),
+                (ctx: MovingPlayersCtx) => ctx.players,
+                movingPlayerContext,
+            ),
+            shopper: GameFamily(
+                shopper,
+                (ctx: ShoppersCtx) => ctx.shoppers,
+                (ctx, key) => ({
+                    self: ctx.shoppers[key],
+                    active: () => ctx.control.phase === "shopping",
+                }),
+            ),
+            quiz: Questions,
+        },
+        {
+            control: (state) => ({ self: state.control }),
+            player: (state) => ({
+                players: state.player,
+                environment: {
+                    canMove: (from, to) =>
+                        (state.control.door ? doorOpen : doorShut).canMove(from, to),
+                },
+            }),
+            shopper: (state) => ({
+                // Every player is a shopper — no separate join message needed.
+                // Their wallet survives a disconnect, since nothing removes it.
+                get shoppers() {
+                    for (const k in state.player)
+                        if (!(k in state.shopper)) state.shopper[k] = shopper.initial()
+                    return state.shopper
+                },
+                control: state.control,
+            }),
+            quiz: (state) => ({ self: state.quiz }),
+        },
+    )
+}
+
+// ---------------------------------------------------------------------------
+// Messages. join/leave stay server-side; the client reaches playerInput,
+// shopperInput and the quiz, and nothing else.
+// ---------------------------------------------------------------------------
+
+export type PricingGameMsg = Msgs<Gametype>
+
+export const playerJoined = (key: string): PricingGameMsg =>
+    ({ type: "player", content: { kind: "join", key } })
+
+export const playerLeft = (key: string): PricingGameMsg =>
+    ({ type: "player", content: { kind: "leave", key } })
+
+export const playerInput = (key: string, content: MovingPlayerMsg): PricingGameMsg =>
+    ({ type: "player", content: { kind: "msg", key, content } })
+
+export const shopperInput = (key: string, content: ShopperMsg): PricingGameMsg =>
+    ({ type: "shopper", content: { kind: "msg", key, content } })
+
+export const control = <K extends keyof Board & string>(
+    key: K,
+    value: Board[K],
+): PricingGameMsg => ({ type: "control", content: set<Board, K>(key, value) })
+
+export const quizMsg = (content: QuestionsMsg): PricingGameMsg =>
+    ({ type: "quiz", content })
+
+// ---------------------------------------------------------------------------
+// A catalogue to start from: four items with a list price, four shops that
+// mark it up or down. Same goods everywhere, different tills.
+// ---------------------------------------------------------------------------
+
+export const shoppingMall: Market = {
+    items: {
+        kopfhoerer: { name: "Kopfhörer", price: 50 },
+        sneaker: { name: "Sneaker", price: 55 },
+        huelle: { name: "Handyhülle", price: 12 },
+        ticket: { name: "Konzertticket", price: 45 },
+    },
+    shops: {
+        ring: { name: "Markt am Ring", factor: 0.85 },
+        city: { name: "City-Kauf", factor: 1 },
+        sparhaus: { name: "Sparhaus", factor: 1.15 },
+        ecke: { name: "Ecke 12", factor: 1.3 },
+    },
+    list: { kopfhoerer: 1, sneaker: 1, huelle: 1, ticket: 1 },
+    startMoney: 220,
+    markupPerAsk: 0.15,
+    maxMarkup: 2,
+}

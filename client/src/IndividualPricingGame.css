@@ -1,0 +1,84 @@
+.wallet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: baseline;
+    padding: 0.4rem 0.8rem;
+    font-size: 0.95rem;
+}
+
+.wallet .money {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.wallet .want {
+    opacity: 0.6;
+}
+
+.wallet .got {
+    opacity: 1;
+    font-weight: 600;
+}
+
+.statusline {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 2rem;
+    padding: 0.2rem 0.8rem;
+}
+
+.statusline .buy {
+    font-weight: 600;
+}
+
+.dossier {
+    position: fixed;
+    inset: 10% 50% auto auto;
+    transform: translateX(50%);
+    z-index: 50;
+    max-width: min(38rem, 90vw);
+    padding: 1rem 1.4rem;
+    border-radius: 0.5rem;
+    background: #10141f;
+    color: #e6e9f2;
+    box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.5);
+}
+
+.dossier h3 {
+    margin: 0 0 0.8rem;
+}
+
+.dossier .row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    font-variant-numeric: tabular-nums;
+}
+
+.dossier .markup {
+    font-weight: 700;
+    color: #ff9b9b;
+}
+
+.dossier .hint {
+    opacity: 0.8;
+    font-size: 0.9rem;
+}
+
+.counter h3 {
+    margin: 0 0 0.2rem;
+}
+
+.counter .row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid rgb(128 128 128 / 0.2);
+    font-variant-numeric: tabular-nums;
+}

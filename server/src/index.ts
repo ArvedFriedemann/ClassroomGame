@@ -7,12 +7,13 @@ import { LoginState } from './LoginState';
 import { createSyncedStore } from './SyncedStore.ts';
 
 import { readFileSync } from "node:fs";
-import { playerJoined, playerLeft, TestGame } from '../../shared/Games/TestGame.ts';
+// import { playerJoined, playerLeft, TestGame } from '../../shared/Games/TestGame.ts';
 import { parseSVG } from './ParseSVG.ts';
 import { loadLevel } from '../../shared/Util/Level.ts';
 import { IncomingMessage } from 'node:http';
 import { debouncedSaver, loadJSON } from './Persist.ts';
 import { networkInterfaces } from 'node:os';
+import { playerJoined, playerLeft, PricingGame } from '../../shared/Games/PricingGame.ts';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -228,8 +229,21 @@ const httpServer = createServer(async (req, res) => {
     // }
 // )
 
-const level = loadLevel(readFileSync(new URL("../../shared/Assets/ComputerLevel.svg?raw", import.meta.url), "utf8"), parseSVG);
-const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
+// const level = loadLevel(readFileSync(new URL("../../shared/Assets/ComputerLevel.svg?raw", import.meta.url), "utf8"), parseSVG);
+// const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
+//     GAME_FILE,
+//     playerJoined,
+//     playerLeft,
+//     (u) => loginState.roleOf(u),
+//     (req) => {
+//         const token = parseCookies(req.headers.cookie).session ?? '';
+//         const user = loginState.getUserFromToken(token);
+//         return user === null ? null : { user, token };
+//     }
+// )
+
+const level = loadLevel(readFileSync(new URL("../../shared/Assets/IndividualPricingLevel.svg?raw", import.meta.url), "utf8"), parseSVG);
+const synchedStore = await createSyncedStore(httpServer, PricingGame(level.layers),
     GAME_FILE,
     playerJoined,
     playerLeft,
@@ -240,7 +254,6 @@ const synchedStore = await createSyncedStore(httpServer, TestGame(level.layers),
         return user === null ? null : { user, token };
     }
 )
-
 
 
 /* backups of state on closing the server */

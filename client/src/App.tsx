@@ -4,6 +4,7 @@ import './App.css'
 import { AdminOverlay } from "./GameRenders/AdminOverlay";
 import type { Role } from "../../shared/GameClasses/Roles";
 import ComputerRoomGame from "./ComputerRoomGame";
+import IndividualPricingGame from "./IndividualPricingGame";
 
 function App() {
     const [loggedIn, setLoggedIn] = createSignal<boolean | null>(null); // null = still checking
@@ -124,8 +125,11 @@ function App() {
                 {/* <Show when={role() === "teacher"} fallback={<Game userName={currUserName} role={role} />}>
                     <AdminOverlay><Game userName={currUserName} role={role} /></AdminOverlay>
                 </Show> */}
-                <Show when={role() === "teacher"} fallback={<ComputerRoomGame userName={currUserName} role={role} />}>
+                {/* <Show when={role() === "teacher"} fallback={<ComputerRoomGame userName={currUserName} role={role} />}>
                     <AdminOverlay><ComputerRoomGame userName={currUserName} role={role} /></AdminOverlay>
+                </Show> */}
+                <Show when={role() === "teacher"} fallback={<IndividualPricingGame userName={currUserName} role={role} />}>
+                    <AdminOverlay><IndividualPricingGame userName={currUserName} role={role} /></AdminOverlay>
                 </Show>
             </Show>
         </Show>
