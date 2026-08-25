@@ -119,6 +119,10 @@ export const playerInput = (key: string, content: MovingPlayerMsg): PricingGameM
 export const shopperInput = (key: string, content: ShopperMsg): PricingGameMsg =>
     ({ type: "shopper", content: { kind: "msg", key, content } })
 
+/** Drops one shopper's wallet, purchases and file. The wiring rebuilds it. */
+export const resetShopper = (key: string): PricingGameMsg =>
+    ({ type: "shopper", content: { kind: "leave", key } })
+
 export const control = <K extends keyof Board & string>(
     key: K,
     value: Board[K],

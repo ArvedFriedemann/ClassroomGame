@@ -7,7 +7,7 @@ import { hueOf, RenderPositioned } from "./GameRenders/PlayerRenderer.tsx";
 import { usePlayerControls } from "./GameControls/PlayerControls.ts";
 import {
     PricingGame, shoppingMall,
-    playerInput, shopperInput, control,
+    playerInput, shopperInput, resetShopper, control,
 } from "../../shared/Games/PricingGame.ts"
 import { type ItemId, type ShopId } from "../../shared/Games/Shopping.ts"
 
@@ -27,7 +27,7 @@ import { useOverlay, type OverlayContent } from "./tools/Overlay.tsx";
 const MIN: Vec2 = { x: 0, y: 0 };
 const market = shoppingMall;
 
-function PricingRoomGame(props: { userName: () => string, role: () => Role | null }): JSX.Element {
+function IndividualPricingGame(props: { userName: () => string, role: () => Role | null }): JSX.Element {
     const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
     const wsUrl = `${wsProtocol}//${window.location.hostname}:8080`;
 
@@ -71,7 +71,7 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
             <h3>{market.shops[shop].name}</h3>
             <Show when={phase() === "shopping"} fallback={<p>Geschlossen.</p>}>
                 <For each={Object.keys(market.items)}>{(item) => {
-                    const quote = () => my()?.quotes[shop]?.[item]
+                    const quote = () => my()?.offers[item]
                     const owned = () => (my()?.inventory[item] ?? 0) > 0
                     return (
                         <div class="row">
@@ -96,8 +96,14 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
         </div>
     )
 
+    /** Entering clears the old offers — you have to ask again every visit. */
+    const enter = (shop: ShopId) => () => {
+        send(shopperInput(me(), { type: "enter", shop }))
+        show(Counter(shop))
+    }
+
     for (const shop in market.shops)
-        addInteraction(layers[shop], shows(Counter(shop)))
+        addInteraction(layers[shop], enter(shop))
 
     // --- the reveal ---------------------------------------------------------
 
@@ -141,6 +147,13 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
                         </button>
                         <button onClick={() => send(control("phase", "reveal"))}>
                             Auflösung {phase() === "reveal" ? "✓" : ""}
+                        </button>
+                        <button onClick={() => {
+                            Object.keys(state.shopper).forEach(k => send(resetShopper(k)))
+                            send(control("door", false))
+                            send(control("phase", "lobby"))
+                        }}>
+                            Neue Runde
                         </button>
                         <button onClick={() => send(control("door", !state.control.door))}>
                             Tür
@@ -225,4 +238,4 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
     )
 }
 
-export default PricingRoomGame
+export default IndividualPricingGame
