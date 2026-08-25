@@ -35,11 +35,16 @@ const loginState = new LoginState(saveUsers);
 loginState.loadJSON(await loadJSON(USERS_FILE, {}));
 
 await Promise.all([
-    loginState.addUser('demo1', ''),
-    loginState.addUser('demo2', ''),
-    loginState.addUser('TestStudent'),
     loginState.addUser('admin', 'XKC3', "teacher"),
 ])
+
+const ROSTER_FILE = path.join(CLASSDIR, "classlist");
+
+const roster = await readFile(ROSTER_FILE, 'utf8').catch(() => '');
+await Promise.all(
+    roster.split('\n').map(n => n.trim()).filter(n => n !== '')
+        .map(n => loginState.addUser(n))
+);
 
 /*bots for load testing */
 // for (let i = 0; i < 100; i++) {

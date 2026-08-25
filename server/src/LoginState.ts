@@ -15,7 +15,10 @@ export class LoginState {
     constructor(private onChange: () => void = () => {}) {}
 
     public async addUser(name: string, pw: string | null = null, role: Role = "student", banned = false): Promise<boolean> {
-        if (name in this.users) return false
+        if (name in this.users) {
+            console.log("Warning: User "+name+" already exists!")
+            return false
+        }
         this.users[name] = { pw: pw === null ? null : await encrypt(pw), role, sessionToken: null, banned }
         this.onChange()
         return true
