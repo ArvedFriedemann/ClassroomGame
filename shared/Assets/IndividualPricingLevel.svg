@@ -32,7 +32,7 @@
      inkscape:window-x="0"
      inkscape:window-y="0"
      inkscape:window-maximized="1"
-     inkscape:current-layer="layer10" />
+     inkscape:current-layer="layer1" />
   <defs
      id="defs2" />
   <g
@@ -422,7 +422,8 @@
      inkscape:groupmode="layer"
      id="layer8"
      inkscape:label="Phone"
-     transform="translate(-1.7604827e-8,0.33978689)">
+     transform="translate(-1.7604827e-8,0.33978689)"
+     style="display:inline">
     <g
        id="g5293"
        transform="translate(-6.6190064,169.2182)"
@@ -470,7 +471,8 @@
      inkscape:groupmode="layer"
      id="layer9"
      inkscape:label="ID"
-     transform="translate(-1.7604827e-8,0.33978689)">
+     transform="translate(-1.7604827e-8,0.33978689)"
+     style="display:inline">
     <g
        id="g7185"
        transform="translate(102.72476,141.3189)"
@@ -511,7 +513,8 @@
      inkscape:groupmode="layer"
      id="layer10"
      inkscape:label="Internet"
-     transform="translate(-1.7604827e-8,0.33978689)">
+     transform="translate(-1.7604827e-8,0.33978689)"
+     style="display:inline">
     <g
        id="g7303"
        transform="translate(86.434038,185.16774)"
@@ -547,7 +550,8 @@
      inkscape:groupmode="layer"
      id="layer11"
      inkscape:label="Shop"
-     transform="translate(-1.7604827e-8,0.33978689)">
+     transform="translate(-1.7604827e-8,0.33978689)"
+     style="display:inline">
     <g
        id="g7456"
        transform="matrix(0.53911574,0,0,0.53911574,88.507909,172.55708)"
@@ -589,7 +593,8 @@
      inkscape:groupmode="layer"
      id="layer12"
      inkscape:label="Friends"
-     transform="translate(-1.7604827e-8,0.33978689)">
+     transform="translate(-1.7604827e-8,0.33978689)"
+     style="display:inline">
     <g
        id="g7625"
        transform="translate(-14.650722,96.977004)"

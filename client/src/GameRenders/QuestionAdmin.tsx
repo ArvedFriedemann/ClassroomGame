@@ -60,12 +60,14 @@ export function QuestionAdmin(props: {
                     {isShown() ? "Ausblenden" : "Wieder zeigen"}
                 </button>
 
-                <For each={submitted().toSorted(([a], [b]) => a.localeCompare(b))}>{([k, a]) =>
-                    <label class="answer-row">
-                        <input type="checkbox" checked={sel().includes(k)} onChange={() => toggle(k)} />
-                        <b>{k}</b>: {a.text}
-                    </label>
-                }</For>
+                <div class="answer-list">
+                    <For each={submitted().toSorted(([a], [b]) => a.localeCompare(b))}>{([k, a]) =>
+                        <label class="answer-row">
+                            <input type="checkbox" checked={sel().includes(k)} onChange={() => toggle(k)} />
+                            <b>{k}</b>: {a.text}
+                        </label>
+                    }</For>
+                </div>
 
                 <Show when={sel().length > 0}>
                     <button onclick={loadComparison}>

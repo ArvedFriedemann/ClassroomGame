@@ -1,7 +1,7 @@
-.quoted blockquote, .answer-row { white-space: pre-wrap; }
 .question-overlay .prompt,
 .question-admin p,
-.answer-row { white-space: pre-wrap; }
+.quoted blockquote,
+.answer-row { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* teacher questions trump the info overlay */
 .question-backdrop { z-index: 200; }
@@ -25,3 +25,12 @@
 }
 .question-overlay textarea,
 .question-overlay .question-actions { flex: none; }
+
+/* admin: labels are inline by default — one answer per line */
+.answer-row { display: block; }
+
+/* the list scrolls, so the buttons around it stay reachable */
+.answer-list { max-height: 40vh; overflow-y: auto; }
+
+/* a comparison prompt is built from several answers and gets tall */
+.question-admin p { max-height: 8rem; overflow-y: auto; }
