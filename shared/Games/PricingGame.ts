@@ -23,6 +23,7 @@ import {
     type Shopper,
     type ShopperMsg,
 } from "./Shopping"
+import { ImportantWordsGame, type ImportantWordMSG, type ImportantWordState } from "./ImportantWordsGame"
 
 // ---------------------------------------------------------------------------
 // The teacher's panel.
@@ -47,7 +48,16 @@ type Gametype = {
     }
     shopper: { msg: FamilyMessage<ShopperMsg>; state: ShoppersCtx; own: Family<Shopper> }
     quiz: { msg: QuestionsMsg; state: QuestionsCtx; own: QuestionsState }
+    phoneText: { msg: ImportantWordMSG, state: ImportantWordState }
 }
+
+export const phoneText =
+    "Unsere [Geräte verraten ständig] etwas über uns. " +
+    "Ein [Handy] verbindet sich zum Beispiel mit [Mobilfunkmasten]. " +
+    "Wenn man weiß, mit welchem [Sendemast] sich ein Handy verbindet, " +
+    "kann man ungefähr herausfinden, [wo] es sich [befindet]. " +
+    "Auch [WLAN], [Bluetooth] und [andere Verbindungen] können [Informationen] über unser Gerät [preisgeben]. " +
+    "Je nachdem, wie ein Gerät eingestellt ist, können dabei sogar der [Name des Geräts] oder andere [persönliche Informationen] sichtbar werden."
 
 export const PricingGame = (layers: Family<XmlElement>) => {
     // The door is an obstacle cut out of the walkable floor, not more floor —
@@ -62,7 +72,7 @@ export const PricingGame = (layers: Family<XmlElement>) => {
         {
             control: ControlGame(board),
             player: GameFamily(
-                MovingPlayerGame(32,undefined,{x: 90, y: 90}),
+                MovingPlayerGame(32, undefined, { x: 90, y: 90 }),
                 (ctx: MovingPlayersCtx) => ctx.players,
                 movingPlayerContext,
             ),
@@ -75,6 +85,7 @@ export const PricingGame = (layers: Family<XmlElement>) => {
                 }),
             ),
             quiz: Questions,
+            phoneText: ImportantWordsGame(phoneText)
         },
         {
             control: (state) => ({ self: state.control }),
@@ -122,6 +133,9 @@ export const shopperInput = (key: string, content: ShopperMsg): PricingGameMsg =
 /** Clears one shopper's wallet, purchases and file back to the start. */
 export const resetShopper = (key: string): PricingGameMsg =>
     ({ type: "shopper", content: { kind: "msg", key, content: { type: "reset" } } })
+
+export const phoneTextMsg = (content: ImportantWordMSG): PricingGameMsg =>
+    ({ type: "phoneText", content })
 
 export const control = <K extends keyof Board & string>(
     key: K,

@@ -9,6 +9,8 @@ import {
     PricingGame, shoppingMall,
     playerInput, shopperInput, control,
     resetShopper,
+    phoneText,
+    phoneTextMsg,
 } from "../../shared/Games/PricingGame.ts"
 import { type ItemId, type ShopId } from "../../shared/Games/Shopping.ts"
 
@@ -26,6 +28,7 @@ import { Dropdown } from "./tools/Dropdown.tsx";
 import { useOverlay, type OverlayContent } from "./tools/Overlay.tsx";
 import { QuestionAdmin } from "./GameRenders/QuestionAdmin.tsx";
 import { QuestionOverlay } from "./GameRenders/QuestionOverlay.tsx";
+import { ImportantWords } from "./GameRenders/ImportantWords.tsx";
 
 const MIN: Vec2 = { x: 0, y: 0 };
 const market = shoppingMall;
@@ -70,12 +73,7 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
     addInteraction(
         layers["Phone"],
         shows(
-            "Unsere Geräte verraten ständig etwas über uns. " +
-            "Ein Handy verbindet sich zum Beispiel mit Mobilfunkmasten. " +
-            "Wenn man weiß, mit welchem Sendemast sich ein Handy verbindet, " +
-            "kann man ungefähr herausfinden, wo es sich befindet. " +
-            "Auch WLAN, Bluetooth und andere Verbindungen können Informationen über unser Gerät preisgeben. " +
-            "Je nachdem, wie ein Gerät eingestellt ist, können dabei sogar der Name des Geräts oder andere persönliche Informationen sichtbar werden."
+            <ImportantWords text={phoneText} state={state.phoneText} send={m => send(phoneTextMsg(m))} />
         )
     )
 

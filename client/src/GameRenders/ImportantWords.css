@@ -1,0 +1,36 @@
+.important-words {
+    max-width: 58ch;
+    /* generous, so the pills of two lines never touch */
+    line-height: 2.1;
+}
+
+.important-words .word {
+    padding: 0.08em 0.3em;
+    margin: 0 -0.32em;
+    vertical-align: baseline;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    padding: 0.05em 0.45em;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.important-words .word:hover,
+.important-words .word:focus-visible {
+    outline: none;
+    border-color: #7c869c;
+}
+
+.important-words .word.toggled {
+    background: #3d4f6b;
+    border-color: #3d4f6b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .important-words .word {
+        transition: none;
+    }
+}
