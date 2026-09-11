@@ -1,5 +1,5 @@
 import { For, type JSX } from "solid-js";
-import { parseWords, type ImportantWordMSG, type ImportantWordState } from "../../../shared/Games/ImportantWordsGame";
+import { numberOfImportantWords, numberOfMarkedWords, parseWords, type ImportantWordMSG, type ImportantWordState } from "../../../shared/Games/ImportantWordsGame";
 import "./ImportantWords.css";
 
 /**
@@ -13,6 +13,7 @@ export function ImportantWords(props: {
     send: (m: ImportantWordMSG) => void,
 }): JSX.Element {
     return (
+        <>
         <p class="important-words">
             <For each={parseWords(props.text)}>{(word, idx) => (
                 <>
@@ -26,5 +27,8 @@ export function ImportantWords(props: {
                 </>
             )}</For>
         </p>
+        <h2>Anzahl wichtiger Worte: {numberOfImportantWords(props.state)}</h2>
+        <h2>Anzahl markierter Worte: {numberOfMarkedWords(props.state)}</h2>
+        </>
     );
 }

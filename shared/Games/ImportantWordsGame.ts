@@ -53,6 +53,22 @@ export function ImportantWordsGame(text: string): ClosedGame<ImportantWordMSG, I
     }
 }
 
+export function numberOfImportantWords(state: ImportantWordState): number{
+    let res = 0
+    for(const idx in state ){
+        if(state[idx].important) res++
+    }
+    return res
+}
+
+export function numberOfMarkedWords(state: ImportantWordState): number{
+    let res = 0
+    for(const idx in state ){
+        if(state[idx].toggled) res++
+    }
+    return res
+}
+
 export function getPoints(state: ImportantWordState, pointsPerCorrectToggle = 1, pointsPerIncorrectToggle = -0.5): number {
     let points = 0
     for (const w in state) {
