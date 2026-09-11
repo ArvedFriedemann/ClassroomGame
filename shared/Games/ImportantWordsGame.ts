@@ -1,4 +1,4 @@
-import type { ClosedGame, GameState } from "../GameClasses/Game"
+import type { ClosedGame, Family, GameState, Sig, States } from "../GameClasses/Game"
 
 export type ImportantWordMSG = { type: "toggle", idx: number }
 export type ImportantWordState = { [idx: number]: { toggled: boolean, important: boolean } }
@@ -69,10 +69,25 @@ export function numberOfMarkedWords(state: ImportantWordState): number{
     return res
 }
 
-export function getPoints(state: ImportantWordState, pointsPerCorrectToggle = 1, pointsPerIncorrectToggle = -0.5): number {
-    let points = 0
+export function getPoints(state: ImportantWordState, pointsPerCorrectToggle = 1, pointsPerIncorrectToggle = -0.5): { pointsFromCorrect: number, removedFromIncorrect: number, reachablePoints: number } {
+    let pointsFromCorrect = 0
+    let removedFromIncorrect = 0
+    let reachablePoints = 0
     for (const w in state) {
-        points += state[w].toggled ? (state[w].important ? pointsPerCorrectToggle : pointsPerIncorrectToggle) : 0
+        if(state[w].important) reachablePoints+= pointsPerCorrectToggle
+        if(state[w].toggled && state[w].important) pointsFromCorrect+= pointsPerCorrectToggle
+        if(state[w].toggled && !state[w].important) removedFromIncorrect+= pointsPerIncorrectToggle
     }
-    return points
+    return { pointsFromCorrect, removedFromIncorrect, reachablePoints }
+}
+
+export function getPointsFromStates(states: { [id: string]: ImportantWordState }) {
+    let pointsFromCorrect = 0, removedFromIncorrect = 0, reachablePoints = 0
+    for (const k in states) {
+        const p = getPoints(states[k])
+        pointsFromCorrect += p.pointsFromCorrect
+        removedFromIncorrect += p.removedFromIncorrect
+        reachablePoints += p.reachablePoints
+    }
+    return { pointsFromCorrect, removedFromIncorrect, reachablePoints }
 }

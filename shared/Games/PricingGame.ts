@@ -27,45 +27,46 @@ import {
 import { ImportantWordsGame, type ImportantWordMSG, type ImportantWordState } from "./ImportantWordsGame"
 
 
-
 export const phoneText =
-    "Unsere [Geräte verraten ständig] etwas über uns. " +
-    "Ein [Handy] verbindet sich zum Beispiel mit [Mobilfunkmasten]. " +
-    "Wenn man weiß, mit welchem [Sendemast] sich ein Handy verbindet, " +
-    "kann man ungefähr herausfinden, [wo] es sich [befindet]. " +
-    "Auch [WLAN], [Bluetooth] und [andere Verbindungen] können [Informationen] über unser Gerät [preisgeben]. " +
-    "Je nachdem, wie ein Gerät eingestellt ist, können dabei sogar der [Name des Geräts] oder andere [persönliche Informationen] sichtbar werden."
+    "Unsere Geräte [verraten] ständig etwas über uns. " +
+    "Ein Handy [verbindet] sich zum Beispiel mit Mobilfunkmasten. " +
+    "Wenn man weiß, mit welchem Sendemast sich ein Handy verbindet, " +
+    "kann man ungefähr herausfinden, wo es sich [befindet]. " +
+    "Auch [WLAN], [Bluetooth] und [andere Verbindungen] können Informationen über unser Gerät preisgeben. " +
+    "Je nachdem, wie ein Gerät eingestellt ist, können dabei sogar der [Name] des [Geräts] oder andere [persönliche Informationen] sichtbar werden."
 
 export const idText =
-    "Viele [Informationen] geben wir freiwillig weiter: zum Beispiel unseren [Namen], " +
-    "unsere [Adresse], [Telefonnummer] oder unser [Geburtsdatum]. " +
-    "Das machen wir etwa, wenn wir etwas [bestellen], ein [Konto erstellen] oder unser [Alter bestätigen]. " +
-    "Wir müssen uns aber darauf [verlassen], dass diese [Daten sicher aufbewahrt] werden. " +
-    "Wird eine Firma [gehackt], können Daten [gestohlen] und im Internet [veröffentlicht] werden. " +
-    "Manchmal geben Firmen Daten auch an [andere Unternehmen weiter]. " +
-    "Das kann sogar passieren, weil wir beim Erstellen eines Kontos etwas [übersehen] und einer solchen [Nutzung zustimmen]."
+    "Viele Informationen geben wir [freiwillig] weiter: zum Beispiel unseren Namen, " +
+    "unsere Adresse, Telefonnummer oder unser Geburtsdatum. " +
+    "Das machen wir etwa, wenn wir etwas bestellen, ein Konto erstellen oder unser Alter bestätigen. " +
+    "Wir müssen uns aber darauf [verlassen], dass diese Daten [sicher aufbewahrt] werden. " +
+    "Wird eine Firma [gehackt], können Daten [gestohlen] und im Internet veröffentlicht werden. " +
+    "Manchmal geben Firmen Daten auch an andere Unternehmen [weiter]. " +
+    "Das kann sogar passieren, weil wir beim Erstellen eines Kontos etwas [übersehen] und einer solchen Nutzung [zustimmen]."
 
 export const friendsText =
-    "Nicht nur wir [selbst] verraten [Informationen] über uns. " +
-    "Auch unsere [Freunde] und [andere Menschen] können Informationen über uns weitergeben. " +
+    "Nicht nur wir selbst verraten Informationen über uns. " +
+    "Auch unsere [Freunde] und andere Menschen können Informationen über uns [weitergeben]. " +
     "Ein Foto, ein markierter Ort oder ein Beitrag kann zum Beispiel zeigen, " +
-    "mit wem wir befreundet sind, [wo wir waren] oder [was wir] gerade [machen]. " +
-    "Wenn man weiß, mit wem jemand [befreundet] ist, kann man daraus manchmal sogar etwas über diese Person [ableiten]. " +
-    "Unsere Daten können also auch [durchsickern], [obwohl] wir selbst gar [nichts gepostet] haben."
+    "mit [wem] wir [befreundet] sind, [wo] wir [waren] oder was wir [gerade machen]. " +
+    "Wenn man weiß, mit wem jemand befreundet ist, kann man daraus manchmal sogar etwas über diese Person [ableiten]. " +
+    "Zum Beispiel teilen Freunde oft gemeinsame [Interessen]. " +
+    "Unsere Daten können also auch durchsickern, obwohl wir [selbst] gar nichts gepostet haben."
 
 export const shopText =
     "Unser [Kaufverhalten] verrät erstaunlich viel über uns. " +
-    "Was [kaufen] wir? Was [schauen] wir uns [an]? Was legen wir in den [Warenkorb] und kaufen es dann doch nicht? " +
-    "Auch wie viel wir normalerweise [ausgeben] und welche [Produkte] wir [miteinander vergleichen], kann [gespeichert] werden. " +
-    "Aus diesen Informationen können Firmen [vermuten], was uns [interessiert] oder wie viel wir [bereit] sind zu [bezahlen]. " +
-    "Diese Daten werden dann zum Beispiel genutzt, um [Werbung] und [Angebote] und [Preise] gezielt an uns anzupassen."
+    "Was kaufen wir? Was schauen wir uns an? Was [legen] wir in den [Warenkorb] und kaufen es dann doch [nicht?] " +
+    "Auch wie viel wir normalerweise [ausgeben] und welche Produkte wir miteinander [vergleichen], kann [gespeichert] werden. " +
+    "Aus diesen Informationen können Firmen [vermuten], was uns interessiert oder wie viel wir bereit sind zu bezahlen. " +
+    "Diese Daten werden dann zum Beispiel genutzt, um Werbung und Angebote und [Preise] gezielt an uns [anzupassen]."
 
 export const internetText =
-    "Im [Internet] hinterlassen wir ständig [Spuren]. " +
-    "[Webseiten] können zum Beispiel erkennen, welches [Gerät] sie [besucht], welche [Seite] wir vorher [geöffnet] haben " +
-    "und welche Seiten wir [anklicken]. Auch unsere [IP-Adresse] kann dabei [sichtbar] werden. " +
-    "[Cookies] und andere [Tracking-Techniken] können dabei helfen, unsere [Aktivitäten wiederzuerkennen]. " +
-    "[Selbst] wenn wir [nichts schreiben] oder [posten], kann also eine [Menge] darüber [gesammelt] werden, was wir im Internet tun."
+    "Im Internet hinterlassen wir ständig [Spuren]. " +
+    "Webseiten können zum Beispiel erkennen, welches Gerät sie besucht, welche Seite wir vorher geöffnet haben " +
+    "und welche Seiten wir [anklicken]. Auch unsere [IP-Adresse] kann dabei sichtbar werden. " +
+    "[Cookies] und andere [Tracking-Techniken] können dabei helfen, unsere Aktivitäten [wiederzuerkennen]. " +
+    "Selbst wenn wir [nichts schreiben] oder [posten], kann also eine Menge darüber gesammelt werden, was wir im Internet tun."
+
 
 type Text = { msg: ImportantWordMSG; state: ImportantWordState }
 type TextsSig = {

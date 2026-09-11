@@ -29,6 +29,7 @@ import { useOverlay, type OverlayContent } from "./tools/Overlay.tsx";
 import { QuestionAdmin } from "./GameRenders/QuestionAdmin.tsx";
 import { QuestionOverlay } from "./GameRenders/QuestionOverlay.tsx";
 import { ImportantWords } from "./GameRenders/ImportantWords.tsx";
+import { getPointsFromStates } from "../../shared/Games/ImportantWordsGame.ts";
 
 const MIN: Vec2 = { x: 0, y: 0 };
 const market = shoppingMall;
@@ -77,11 +78,27 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
                 send={m => send(textMsg(me(), id, m))} />
         </Show>
 
+    const Score = () => {
+        const texts = state.texts[me()]
+        if (!texts) return <p>Noch keine Daten.</p>
+        const { pointsFromCorrect, removedFromIncorrect, reachablePoints } = getPointsFromStates(texts)
+        const points = pointsFromCorrect + removedFromIncorrect
+        return (
+            <div>
+                <h2>Hallo {me()}, deine Auswertung:</h2>
+                <h3><span>Übereinstimmende, wichtige Wörter: </span><span>{pointsFromCorrect}</span></h3>
+                <h3><span>Abzug durch wahrscheinlich nicht so wichtige Wörter: </span><span>{removedFromIncorrect}</span></h3>
+                <h2><span>Gesamtpunktzahl: </span><span>{points} von {reachablePoints} ({Math.round((points/reachablePoints)*10000)/100} %)</span></h2>
+            </div>
+        )
+    }
+
     addInteraction(layers["Phone"], shows(Words("phone", phoneText)))
     addInteraction(layers["ID"], shows(Words("id", idText)))
     addInteraction(layers["Friends"], shows(Words("friends", friendsText)))
     addInteraction(layers["Shop"], shows(Words("shop", shopText)))
     addInteraction(layers["Internet"], shows(Words("internet", internetText)))
+    addInteraction(layers["PointsTerminal"], () => show(Score()))
 
 
     // --- one counter per shop -----------------------------------------------
