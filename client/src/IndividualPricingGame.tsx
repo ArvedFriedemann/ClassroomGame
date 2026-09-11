@@ -9,8 +9,8 @@ import {
     PricingGame, shoppingMall,
     playerInput, shopperInput, control,
     resetShopper,
-    phoneText,
-    phoneTextMsg,
+    phoneText, idText, friendsText, shopText, internetText,
+    textMsg, type TextId,
 } from "../../shared/Games/PricingGame.ts"
 import { type ItemId, type ShopId } from "../../shared/Games/Shopping.ts"
 
@@ -69,66 +69,19 @@ function PricingRoomGame(props: { userName: () => string, role: () => Role | nul
     // own transform, which would shift every hit test by that offset.
     let svgEl!: SVGSVGElement
     const addInteraction = useInteractionEvent(me, () => state.player[me()]?.pos, () => svgEl)
+    const Words = (id: TextId, text: string) =>
+        <Show when={state.texts[me()]}>
+            <ImportantWords
+                text={text}
+                state={state.texts[me()][id]}
+                send={m => send(textMsg(me(), id, m))} />
+        </Show>
 
-    addInteraction(
-        layers["Phone"],
-        shows(
-            <ImportantWords text={phoneText} state={state.phoneText} send={m => send(phoneTextMsg(m))} />
-        )
-    )
-
-    addInteraction(
-        layers["ID"],
-        shows(
-            "Viele Informationen geben wir freiwillig weiter: zum Beispiel unseren Namen, " +
-            "unsere Adresse, Telefonnummer oder unser Geburtsdatum. " +
-            "Das machen wir etwa, wenn wir etwas bestellen, ein Konto erstellen oder unser Alter bestätigen. " +
-            "Wir müssen uns aber darauf verlassen, dass diese Daten sicher aufbewahrt werden. " +
-            "Wird eine Firma gehackt, können Daten gestohlen und im Internet veröffentlicht werden. " +
-            "Manchmal geben Firmen Daten auch an andere Unternehmen weiter. " +
-            "Das kann sogar passieren, weil wir beim Erstellen eines Kontos etwas übersehen und einer solchen Nutzung zustimmen."
-        )
-    )
-
-    addInteraction(
-        layers["Friends"],
-        shows(
-            "Nicht nur wir selbst verraten Informationen über uns. " +
-            "Auch unsere Freunde und andere Menschen können Informationen über uns weitergeben. " +
-            "Ein Foto, ein markierter Ort oder ein Beitrag kann zum Beispiel zeigen, " +
-            "mit wem wir befreundet sind, wo wir waren oder was wir gerade machen. " +
-            "Wenn man weiß, mit wem jemand befreundet ist, kann man daraus manchmal sogar etwas über diese Person ableiten. " +
-            "Unsere Daten können also auch durchsickern, obwohl wir selbst gar nichts gepostet haben."
-        )
-    )
-
-    addInteraction(
-        layers["Shop"],
-        shows(
-            "Unser Kaufverhalten verrät erstaunlich viel über uns. " +
-            "Was kaufen wir? Was schauen wir uns an? Was legen wir in den Warenkorb und kaufen es dann doch nicht? " +
-            "Auch wie viel wir normalerweise ausgeben und welche Produkte wir miteinander vergleichen, kann gespeichert werden. " +
-            "Aus diesen Informationen können Firmen vermuten, was uns interessiert oder wie viel wir bereit sind zu bezahlen. " +
-            "Diese Daten werden dann zum Beispiel genutzt, um Werbung und Angebote gezielt an uns anzupassen."
-        )
-    )
-
-    addInteraction(
-        layers["Internet"],
-        shows(
-            "Im Internet hinterlassen wir ständig Spuren. " +
-            "Webseiten können zum Beispiel erkennen, welches Gerät sie besucht, welche Seite wir vorher geöffnet haben " +
-            "und welche Seiten wir anklicken. Auch unsere IP-Adresse kann dabei sichtbar werden. " +
-            "Cookies und andere Tracking-Techniken können dabei helfen, unsere Aktivitäten wiederzuerkennen. " +
-            "Selbst wenn wir nichts schreiben oder posten, kann also eine Menge darüber gesammelt werden, was wir im Internet tun."
-        )
-    )
-
-    // addInteraction(layers["Phone"], shows("Unsere Geräte senden ständig Daten, um sich mit etwas zu verbinden. Sie können teilweise dadurch getrackt werden, dass sie sich automatisch mit dem nächsten Sendemast verbinden. Dadurch, dass man weis, wo der Sendemast ist weis man ebenfalls, dass das Gerät nicht weit entfernt sein kann. Auch senden unsere Geräte Login-Daten, um sich beispielsweise mit einem WLAN automatisch zu verbinden. Wenn unsere Geräte falsch konfiguriert sind, können sie dabei auch unsere Namen preisgeben."))
-    // addInteraction(layers["ID"], shows("Viele Informationen geben wir erstmal freiwillig her. Zum Beispiel eine Adresse, um sich etwas aus dem Internet zu bestellen, eine Telefonnummer, um für jemanden erreichbar zu werden oder ein Geburtsdatum, um unser Alter zu bestätigen. Nicht immer bleiben diese Daten aber bei der Firma oder Institution. Wenn eine Firma gehacked wird können die Daten frei Zugänglich im Internet landen. Manche Firmen verkaufen die Daten auch, wenn man hierzu (versehentlich) zustimmt."))
-    // addInteraction(layers["Friends"], shows("Selbst wenn wir keine Information nach außen geben: Unser Freundeskreis sended ebenfalls viele Daten. Man muss nun nurnoch wissen, mit wem man befreundet ist, beispielsweise über Social Media, und man kann eine Menge Ahnen über eine Person."))
-    // addInteraction(layers["Shop"], shows("Über unser Kaufverhalten senden wir sehr viele Informationen über uns: Was wir gerne haben wollen oder dringend brauchen oder wie wir uns für ein Produkt entscheiden. Diese Daten werden oft automatisch genutzt um uns zu bestimmtem Kaufverhalten zu bewegen."))
-    // addInteraction(layers["Internet"], shows("Im internet hinterlassen wir überall spuren. Unsere Geräte sind mit nachvollziehbaren Addressen versehen, worüber sie getracked werden können. Prinzipiell kann jede Interaktion mit dem Internet als Daten über uns anfallen."))
+    addInteraction(layers["Phone"], shows(Words("phone", phoneText)))
+    addInteraction(layers["ID"], shows(Words("id", idText)))
+    addInteraction(layers["Friends"], shows(Words("friends", friendsText)))
+    addInteraction(layers["Shop"], shows(Words("shop", shopText)))
+    addInteraction(layers["Internet"], shows(Words("internet", internetText)))
 
 
     // --- one counter per shop -----------------------------------------------

@@ -4,6 +4,7 @@ import {
     type Msgs,
     type Family,
     type FamilyMessage,
+    type States,
 } from "../GameClasses/Game"
 import { ControlGame, set, type ControlCtx, type ControlMsg } from "../GameClasses/Control"
 import {
@@ -25,31 +26,7 @@ import {
 } from "./Shopping"
 import { ImportantWordsGame, type ImportantWordMSG, type ImportantWordState } from "./ImportantWordsGame"
 
-// ---------------------------------------------------------------------------
-// The teacher's panel.
-// ---------------------------------------------------------------------------
 
-export type Board = {
-    phase: "lobby" | "shopping" | "reveal"
-    /** The "Door" layer blocks while this is false. */
-    door: boolean
-}
-
-const board: Board = { phase: "lobby", door: false }
-
-export type ShoppersCtx = { shoppers: Family<Shopper>; control: Board }
-
-type Gametype = {
-    control: { msg: ControlMsg<Board>; state: ControlCtx<Board>; own: Board }
-    player: {
-        msg: FamilyMessage<MovingPlayerMsg>
-        state: MovingPlayersCtx
-        own: Family<MovingPlayer>
-    }
-    shopper: { msg: FamilyMessage<ShopperMsg>; state: ShoppersCtx; own: Family<Shopper> }
-    quiz: { msg: QuestionsMsg; state: QuestionsCtx; own: QuestionsState }
-    phoneText: { msg: ImportantWordMSG, state: ImportantWordState }
-}
 
 export const phoneText =
     "Unsere [Geräte verraten ständig] etwas über uns. " +
@@ -90,6 +67,51 @@ export const internetText =
     "[Cookies] und andere [Tracking-Techniken] können dabei helfen, unsere [Aktivitäten wiederzuerkennen]. " +
     "[Selbst] wenn wir [nichts schreiben] oder [posten], kann also eine [Menge] darüber [gesammelt] werden, was wir im Internet tun."
 
+type Text = { msg: ImportantWordMSG; state: ImportantWordState }
+type TextsSig = {
+    phone: Text; id: Text; friends: Text; shop: Text; internet: Text
+}
+export type TextsCtx = { texts: Family<States<TextsSig>> }
+
+const texts = GameProd<TextsSig>(
+    {
+        phone: ImportantWordsGame(phoneText),
+        id: ImportantWordsGame(idText),
+        friends: ImportantWordsGame(friendsText),
+        shop: ImportantWordsGame(shopText),
+        internet: ImportantWordsGame(internetText),
+    },
+    {},
+)
+
+
+export type Board = {
+    phase: "lobby" | "shopping" | "reveal"
+    /** The "Door" layer blocks while this is false. */
+    door: boolean
+}
+
+const board: Board = { phase: "lobby", door: false }
+
+export type ShoppersCtx = { shoppers: Family<Shopper>; control: Board }
+
+type Gametype = {
+    control: { msg: ControlMsg<Board>; state: ControlCtx<Board>; own: Board }
+    player: {
+        msg: FamilyMessage<MovingPlayerMsg>
+        state: MovingPlayersCtx
+        own: Family<MovingPlayer>
+    }
+    shopper: { msg: FamilyMessage<ShopperMsg>; state: ShoppersCtx; own: Family<Shopper> }
+    quiz: { msg: QuestionsMsg; state: QuestionsCtx; own: QuestionsState }
+    texts: {
+        msg: FamilyMessage<Msgs<TextsSig>>
+        state: TextsCtx
+        own: Family<States<TextsSig>>
+    }
+}
+
+
 export const PricingGame = (layers: Family<XmlElement>) => {
     // The door is an obstacle cut out of the walkable floor, not more floor —
     // and one solver handles both, so a slide along a wall can't tunnel in.
@@ -116,7 +138,11 @@ export const PricingGame = (layers: Family<XmlElement>) => {
                 }),
             ),
             quiz: Questions,
-            phoneText: ImportantWordsGame(phoneText)
+            texts: GameFamily(
+                texts,
+                (ctx: TextsCtx) => ctx.texts,
+                (ctx, key) => ctx.texts[key],
+            ),
         },
         {
             control: (state) => ({ self: state.control }),
@@ -138,6 +164,13 @@ export const PricingGame = (layers: Family<XmlElement>) => {
                 control: state.control,
             }),
             quiz: (state) => ({ self: state.quiz }),
+            texts: (state) => ({
+                get texts() {
+                    for (const k in state.player)
+                        if (!(k in state.texts)) state.texts[k] = texts.initial()
+                    return state.texts
+                },
+            }),
         },
     )
 }
@@ -165,9 +198,10 @@ export const shopperInput = (key: string, content: ShopperMsg): PricingGameMsg =
 export const resetShopper = (key: string): PricingGameMsg =>
     ({ type: "shopper", content: { kind: "msg", key, content: { type: "reset" } } })
 
-export const phoneTextMsg = (content: ImportantWordMSG): PricingGameMsg =>
-    ({ type: "phoneText", content })
+export type TextId = keyof TextsSig
 
+export const textMsg = (key: string, id: TextId, content: ImportantWordMSG): PricingGameMsg =>
+    ({ type: "texts", content: { kind: "msg", key, content: { type: id, content } } })
 export const control = <K extends keyof Board & string>(
     key: K,
     value: Board[K],
