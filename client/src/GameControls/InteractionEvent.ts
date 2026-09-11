@@ -31,6 +31,11 @@ export function useInteractionEvent(me: () => string, pos: () => Vec2 | undefine
     onMount(() => {
         const onKey = (ev: KeyboardEvent) => {
             if (ev.key.toLowerCase() === key) {
+                //TODO: Dirty fix for keeping space when texting but not having it interact with anything else...
+                const el = document.activeElement as HTMLElement | null
+                if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el?.isContentEditable) return
+                el?.blur()
+
                 const p = pos()
                 if (p === undefined) { return }
                 const { x, y } = toDOMCoordinates(p)
