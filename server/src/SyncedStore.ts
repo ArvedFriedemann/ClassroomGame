@@ -29,7 +29,7 @@ export async function createSyncedStore<MSGType, StateType>(
     const tokensOf = new Map<string, Set<string>>();    // userId -> its live tokens
 
 
-    const state = await loadJSON(backupLocation, gameSpec.initial())
+    const state = { ...gameSpec.initial(), ...await loadJSON(backupLocation, {}) }
     const saveState = debouncedSaver(backupLocation, () => state);
     saveState()
     const game = gameSpec.create(state)
