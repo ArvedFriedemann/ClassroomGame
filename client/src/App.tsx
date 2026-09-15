@@ -125,12 +125,12 @@ function App() {
                 {/* <Show when={role() === "teacher"} fallback={<Game userName={currUserName} role={role} />}>
                     <AdminOverlay><Game userName={currUserName} role={role} /></AdminOverlay>
                 </Show> */}
-                {/* <Show when={role() === "teacher"} fallback={<ComputerRoomGame userName={currUserName} role={role} />}>
+                <Show when={role() === "teacher"} fallback={<ComputerRoomGame userName={currUserName} role={role} />}>
                     <AdminOverlay><ComputerRoomGame userName={currUserName} role={role} /></AdminOverlay>
-                </Show> */}
-                <Show when={role() === "teacher"} fallback={<IndividualPricingGame userName={currUserName} role={role} />}>
-                    <AdminOverlay><IndividualPricingGame userName={currUserName} role={role} /></AdminOverlay>
                 </Show>
+                {/* <Show when={role() === "teacher"} fallback={<IndividualPricingGame userName={currUserName} role={role} />}>
+                    <AdminOverlay><IndividualPricingGame userName={currUserName} role={role} /></AdminOverlay>
+                </Show> */}
             </Show>
         </Show>
     );

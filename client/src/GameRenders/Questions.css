@@ -10,6 +10,8 @@
 .question-overlay textarea { width: 100%; box-sizing: border-box; resize: vertical; }
 .question-actions { display: flex; align-items: center; gap: 0.75rem; }
 
+.question-list { max-height: 20vh; overflow-y: auto; }
+
 /* teacher-only: bring the hidden question back */
 .question-peek {
     position: fixed;
