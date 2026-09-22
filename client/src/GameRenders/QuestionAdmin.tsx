@@ -33,6 +33,9 @@ export function QuestionAdmin(props: {
         promptRef.focus();
     };
 
+    const submittedKeys = () =>
+        Object.keys(q()?.answers ?? {}).filter(k => q()!.answers[k].submitted).toSorted();
+
     return (
         <div class="question-admin">
             <textarea ref={promptRef} rows={4} placeholder="Neue Frage…" />
@@ -61,10 +64,10 @@ export function QuestionAdmin(props: {
                 </button>
 
                 <div class="answer-list">
-                    <For each={submitted().toSorted(([a], [b]) => a.localeCompare(b))}>{([k, a]) =>
+                    <For each={submittedKeys()}>{k =>
                         <label class="answer-row">
                             <input type="checkbox" checked={sel().includes(k)} onChange={() => toggle(k)} />
-                            <b>{k}</b>: {a.text}
+                            <b>{k}</b>: {q()!.answers[k].text}
                         </label>
                     }</For>
                 </div>

@@ -1,0 +1,91 @@
+.press-panel {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 1.2rem;
+    padding: 1rem 2rem;
+}
+
+.press-panel .points {
+    font-size: 4rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.press-panel .points small {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-left: 0.3rem;
+}
+
+/* Arcade button: pressed down while held */
+.big-button {
+    width: 9rem;
+    height: 9rem;
+    border-radius: 50%;
+    border: 0.4rem solid #7a1010;
+    background: radial-gradient(circle at 35% 30%, #ff7a7a, #d91c1c 60%, #9e1212);
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 800;
+    box-shadow: 0 0.6rem 0 #5c0b0b;
+    cursor: pointer;
+    user-select: none;
+}
+
+.big-button:active:not(:disabled) {
+    transform: translateY(0.45rem);
+    box-shadow: 0 0.15rem 0 #5c0b0b;
+}
+
+.big-button:disabled {
+    filter: grayscale(1);
+    cursor: not-allowed;
+}
+
+/* Reward: these elements are recreated on every point, so the animations replay */
+.pop {
+    animation: pop 0.45s ease-out;
+}
+
+.plus-one {
+    position: absolute;
+    top: 0;
+    right: 1rem;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ffd23f;
+    pointer-events: none;
+    animation: rise 0.9s ease-out forwards;
+}
+
+.flash {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.5rem;
+    background: #ffd23f;
+    pointer-events: none;
+    animation: flash 0.5s ease-out forwards;
+}
+
+@keyframes pop {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.5); color: #ffd23f; }
+    100% { transform: scale(1); }
+}
+
+@keyframes rise {
+    from { opacity: 1; transform: translateY(0); }
+    to { opacity: 0; transform: translateY(-3rem); }
+}
+
+@keyframes flash {
+    from { opacity: 0.5; }
+    to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pop, .plus-one, .flash { animation: none; }
+    .plus-one, .flash { display: none; }
+}

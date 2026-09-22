@@ -13,7 +13,8 @@ import { loadLevel } from '../../shared/Util/Level.ts';
 import { IncomingMessage } from 'node:http';
 import { debouncedSaver, loadJSON } from './Persist.ts';
 import { networkInterfaces } from 'node:os';
-import { playerJoined, playerLeft, PricingGame } from '../../shared/Games/PricingGame.ts';
+// import { playerJoined, playerLeft, PricingGame } from '../../shared/Games/PricingGame.ts';
+import { playerJoined, playerLeft, DoveGame } from '../../shared/Games/DoveGame.ts';
 // import { playerJoined, playerLeft, ComputerRoomGame } from '../../shared/Games/ComputerRoomGame.ts';
 
 const PORT = process.env.PORT || 8080;
@@ -248,8 +249,21 @@ const httpServer = createServer(async (req, res) => {
 //     }
 // )
 
-const level = loadLevel(readFileSync(new URL("../../shared/Assets/IndividualPricingLevel.svg?raw", import.meta.url), "utf8"), parseSVG);
-const synchedStore = await createSyncedStore(httpServer, PricingGame(level.layers),
+// const level = loadLevel(readFileSync(new URL("../../shared/Assets/IndividualPricingLevel.svg?raw", import.meta.url), "utf8"), parseSVG);
+// const synchedStore = await createSyncedStore(httpServer, PricingGame(level.layers),
+//     GAME_FILE,
+//     playerJoined,
+//     playerLeft,
+//     (u) => loginState.roleOf(u),
+//     (req) => {
+//         const token = parseCookies(req.headers.cookie).session ?? '';
+//         const user = loginState.getUserFromToken(token);
+//         return user === null ? null : { user, token };
+//     }
+// )
+
+const level = loadLevel(readFileSync(new URL("../../shared/Assets/ButtonDoveGameLevel.svg?raw", import.meta.url), "utf8"), parseSVG);
+const synchedStore = await createSyncedStore(httpServer, DoveGame(level.layers),
     GAME_FILE,
     playerJoined,
     playerLeft,
