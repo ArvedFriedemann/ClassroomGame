@@ -19,6 +19,29 @@
     margin-left: 0.3rem;
 }
 
+.stage {
+    position: relative;
+}
+
+.screen-banner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    padding: 0.5rem 1rem;
+    background: rgb(16 20 31 / 0.85);
+    color: #e6e9f2;
+    pointer-events: none;
+}
+
+.screen-banner h2,
+.screen-banner p {
+    display: inline;
+    margin: 0 0.5rem 0 0;
+    font-size: 1rem;
+}
+
 /* Arcade button: pressed down while held */
 .big-button {
     width: 9rem;

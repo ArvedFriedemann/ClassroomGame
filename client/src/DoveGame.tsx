@@ -62,19 +62,21 @@ const tafeln: { [layer: string]: JSX.Element } = {
         "Man weiß nie, wie viele Likes das eigene Foto bekommt.",
         "Der Feed hat kein Ende. Man kann immer weiter scrollen.",
         "Social-Media-Firmen verdienen ihr Geld mit Werbung und mit unseren Daten.",
-        "Je länger wir auf der Plattform sind, desto mehr Daten sammeln sie über uns."),
+        "Je länger wir auf der Plattform sind und je mehr wir posten, desto mehr Daten sammeln sie über uns."),
 }
 
 // --- Screens the teacher can put over everyone's game --------------------------
 
 const screens: { [S in Exclude<Screen, "none">]: JSX.Element } = {
-    task: Tafel("Arbeitsauftrag",
-        "Geht zum Knopf und drückt ihn mit der Leertaste, so lange, bis ihr keine Lust mehr habt.",
-        "Merkt euch, wie oft ihr gedrückt habt.",
-        "Wenn ihr fertig seid, geht in den nächsten Raum und lest die Infotafeln."),
-    stop: Tafel("Stopp",
-        "Hände weg von der Tastatur.",
-        "Schaut nach vorne."),
+    stop: Tafel("Fokus nach vorne bitte",
+        "Hände weg von der Tastatur und nach vorne schauen bitte!"),
+    buttonGameTask: Tafel("Arbeitsauftrag",
+        "Geht zu dem Computer und spielt das Spiel mit dem Knopf, so lange, bis ihr keine Lust mehr habt.",
+        "Wenn ihr damit fertig seid, geht in den nächsten Raum und fasst die Infotafeln in euren Notizen in der Mappe zusammen."),
+    summariseInfotafelTask: Tafel("Arbeitsauftrag",
+        "Beantwortet in euren Notizen in der Mappe die Frage: Wie funktioniert Glücksspiel und wieso ist das für Social Media relevant?",
+        "Falls ihr keine und nur eine kurze Antwort habt, fasst die Infotafeln in euren Notizen in der Mappe zusammen.",
+        "Überschrift: Glücksspiel und Social Media."),
 }
 
 function DoveRoomGame(props: { userName: () => string, role: () => Role | null }): JSX.Element {
@@ -114,22 +116,22 @@ function DoveRoomGame(props: { userName: () => string, role: () => Role | null }
     const PressPanel = () =>
         <div class="press-panel">
             <Show when={state.control.active}>
-            <p>Drücke den Knopf, um Punkte zu sammeln!</p>
-            <Show when={String(my()?.points ?? 0)} keyed>{points =>
-                <>
-                    <Show when={points !== "0"}>
-                        <div class="flash" />
-                        <span class="plus-one">+1</span>
-                    </Show>
-                    <div class="points pop">{points}<small>Punkte</small></div>
-                </>
-            }</Show>
-            <button class="big-button"
-                disabled={!state.control.active}
-                onClick={() => send(press(me()))}>
-                DRÜCK
-            </button>
-            <p>Beende das Knopfspiel einfach, wenn du keine Lust mehr hast.</p>
+                <p>Drücke den Knopf, um Punkte zu sammeln!</p>
+                <Show when={String(my()?.points ?? 0)} keyed>{points =>
+                    <>
+                        <Show when={points !== "0"}>
+                            <div class="flash" />
+                            <span class="plus-one">+1</span>
+                        </Show>
+                        <div class="points pop">{points}<small>Punkte</small></div>
+                    </>
+                }</Show>
+                <button class="big-button"
+                    disabled={!state.control.active}
+                    onClick={() => send(press(me()))}>
+                    DRÜCK
+                </button>
+                <p>Beende das Knopfspiel einfach, wenn du keine Lust mehr hast.</p>
             </Show>
             <Show when={!state.control.active}><p>Der Knopf ist noch aus.</p></Show>
         </div>
@@ -159,7 +161,7 @@ function DoveRoomGame(props: { userName: () => string, role: () => Role | null }
 
     // Hidden players: everyone but the teacher only sees themselves.
     const visiblePlayers = () =>
-        state.control.hidden && !teacher()
+        state.control.hidden //&& !teacher()
             ? (state.player[me()] ? { [me()]: state.player[me()] } : {})
             : state.player
 
@@ -199,9 +201,9 @@ function DoveRoomGame(props: { userName: () => string, role: () => Role | null }
                             </button>
                         </Dropdown>
                         <Dropdown label={"Bildschirm"}>
-                            <For each={["none", "task", "stop"] as Screen[]}>{screen =>
+                            <For each={["none", "stop", "buttonGameTask", "summariseInfotafelTask"] as Screen[]}>{screen =>
                                 <button onClick={() => send(control("screen", screen))}>
-                                    {{ none: "Keiner", task: "Arbeitsauftrag", stop: "Stopp" }[screen]}
+                                    {{ none: "Keiner", stop: "Stopp", buttonGameTask: "Buttonspiel Aufgabe", summariseInfotafelTask: "Infotafeln zusammenfassen Aufgabe" }[screen]}
                                     {state.control.screen === screen ? " ✓" : ""}
                                 </button>
                             }</For>
@@ -225,7 +227,9 @@ function DoveRoomGame(props: { userName: () => string, role: () => Role | null }
                 </Show>
 
                 <Show when={state.control.screen !== "none"}>
-                    <div class="dossier">{screens[state.control.screen as Exclude<Screen, "none">]}</div>
+                    <div class={state.control.screen === "stop" ? "dossier" : "screen-banner"}>
+                        {screens[state.control.screen as Exclude<Screen, "none">]}
+                    </div>
                 </Show>
 
                 <Overlay />

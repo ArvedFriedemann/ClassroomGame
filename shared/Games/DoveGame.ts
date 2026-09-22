@@ -20,7 +20,7 @@ import { ButtonGame, nextGroup, type ButtonMsg, type Presser } from "./Button"
 import { Questions, type QuestionsCtx, type QuestionsMsg, type QuestionsState } from "./Questions"
 
 /** Predefined screens the teacher can put over every student's game. */
-export type Screen = "none" | "task" | "stop"
+export type Screen = "none" | "stop" | "buttonGameTask" | "summariseInfotafelTask"
 
 export type Board = {
     /** The button only counts while this is true. */
