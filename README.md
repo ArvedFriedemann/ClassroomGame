@@ -14,6 +14,10 @@ synchronised to all clients over WebSockets.
 
 **Stack:** TypeScript · Node.js (`ws`) · SolidJS · Vite
 
+> **Note:** this is a classroom tool, not a hardened application. It has
+> known security gaps and should only run in a closed, properly secured
+> network. See [Security notes](#security-notes).
+
 ---
 
 ## Core idea: games are composable
@@ -161,6 +165,48 @@ include game states, user accounts or class lists, because
 you need them, and commit any local changes first.
 
 ---
+
+## Security notes
+
+ClassroomGame is **not** meant to be a secure application. Its security
+measures are deliberately minimal: they keep a lesson running smoothly and
+stop students from accidentally (or casually) interfering with each other, but
+they are not designed to withstand a determined attacker.
+
+**Only run it in a closed, properly secured network**, ideally a local
+classroom network without internet access, and only for the duration of a
+lesson.
+
+### Known gaps
+
+- **First login:** until a student sets a password, anyone can log in as
+  that student. This is deliberate to minimize technical difficulties 
+  with classes that have insufficient technical skills. Wrongdoing 
+  by the students has to be solved through classroom management.
+- **No HTTPS:** the server speaks plain HTTP, so passwords and session
+  cookies are sent unencrypted.
+- **Public roster:** the list of student names is shown on the login screen
+  to anyone who can reach the server.
+- **Shared state:** every client receives the full game state, including
+  other students' data (e.g. quiz answers before they are revealed).
+  What is sent is determined by the composition (`slow` only decides *how
+  often* parts of the state are sent), but there are no composable rules
+  yet that decide *who* may see which part of the state. The state cannot
+  be accessed by the students through the game, but an experienced student
+  could access the data by opening the browser's developer tools (F12) and
+  reading the WebSocket messages in the *Network* tab, where the full state
+  arrives as plain JSON. A per-recipient visibility rule, composed like
+  `permit`, would close this gap and will soon be implemented.
+- **No input validation or rate limiting:** incoming messages are checked
+  for permissions but not validated against a schema, and login attempts
+  are not rate-limited.
+
+### What is in place
+
+- Passwords are hashed with bcrypt.
+- Sessions use random tokens in `HttpOnly`, `SameSite=Strict` cookies.
+- Every game message is checked on the server against the composed
+  `permit` rules, so students can only send what their role allows.
 
 ## Project structure
 
