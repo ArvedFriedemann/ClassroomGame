@@ -1,5 +1,6 @@
 const HTTP = process.env.HTTP ?? "http://localhost:8080";
-const TEACHER_PW = process.env.TEACHER_PW ?? "XKC3";
+const TEACHER_PW = process.env.TEACHER_PW;
+if (!TEACHER_PW) { console.error("TEACHER_PW nicht gesetzt"); process.exit(1); }
 const N = Number(process.argv[2] ?? 30);
 
 // log in as teacher to get a session cookie

@@ -16,6 +16,7 @@ import { networkInterfaces } from 'node:os';
 // import { playerJoined, playerLeft, PricingGame } from '../../shared/Games/PricingGame.ts';
 import { playerJoined, playerLeft, DoveGame } from '../../shared/Games/DoveGame.ts';
 // import { playerJoined, playerLeft, ComputerRoomGame } from '../../shared/Games/ComputerRoomGame.ts';
+import { randomBytes } from 'node:crypto';
 
 const PORT = process.env.PORT || 8080;
 const CLIENT_DIST = path.join(import.meta.dirname, '../../client/dist');
@@ -36,9 +37,9 @@ const saveUsers = debouncedSaver(USERS_FILE, () => loginState.toJSON());
 const loginState = new LoginState(saveUsers);
 loginState.loadJSON(await loadJSON(USERS_FILE, {}));
 
-await Promise.all([
-    loginState.addUser('admin', 'XKC3', "teacher"),
-])
+const adminPw = process.env.ADMIN_PW ?? randomBytes(6).toString('hex');
+if (await loginState.addUser('admin', adminPw, "teacher") && !process.env.ADMIN_PW)
+    console.log(`Admin-Account angelegt. Passwort: ${adminPw}`);
 
 const ROSTER_FILE = path.join(CLASSDIR, "classlist");
 

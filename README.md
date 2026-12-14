@@ -136,7 +136,9 @@ The server runs on port `8080` (or `PORT`) and serves the built client from
   `server/PersistentState/<class>/classlist`. Students set their own password
   on first login.
 - **Teacher:** the `admin` account gets the teacher role and sees the admin
-  overlay.
+  overlay. On first start, the server creates an `admin` account with the
+  teacher role and prints a random password to the console. Set `ADMIN_PW` to
+  choose the password yourself.
 - **Persistence:** the game state is saved to
   `server/PersistentState/<class>/game.json` and survives restarts.
 - **Choosing the game:** currently done by choosing the matching import in
@@ -207,6 +209,8 @@ lesson.
 - Sessions use random tokens in `HttpOnly`, `SameSite=Strict` cookies.
 - Every game message is checked on the server against the composed
   `permit` rules, so students can only send what their role allows.
+- The admin password is generated on first start (or set via `ADMIN_PW`)
+  instead of being stored in the code.
 
 
 ---
