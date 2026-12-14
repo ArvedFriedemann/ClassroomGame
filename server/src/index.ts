@@ -85,6 +85,7 @@ function readJsonBody(req: any): Promise<any> {
 const httpServer = createServer(async (req, res) => {
     const urlPath = req.url === '/' ? '/index.html' : req.url ?? '/index.html';
     const filePath = path.join(CLIENT_DIST, urlPath);
+    if (!filePath.startsWith(CLIENT_DIST + path.sep)) { res.writeHead(403).end(); return; }
 
     if (req.method === 'POST' && req.url === '/api/login') {
         const { name, pw } = await readJsonBody(req);
