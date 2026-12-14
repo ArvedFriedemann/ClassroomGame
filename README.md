@@ -180,9 +180,9 @@ lesson.
 ### Known gaps
 
 - **First login:** until a student sets a password, anyone can log in as
-  that student. This is deliberate to minimize technical difficulties 
-  with classes that have insufficient technical skills. Wrongdoing 
-  by the students has to be solved through classroom management.
+  that student. This is deliberate to avoid technical hurdles for classes 
+  with little technical experience. Misuse by students is left to 
+  classroom management.
 - **No HTTPS:** the server speaks plain HTTP, so passwords and session
   cookies are sent unencrypted.
 - **Public roster:** the list of student names is shown on the login screen
@@ -207,6 +207,9 @@ lesson.
 - Sessions use random tokens in `HttpOnly`, `SameSite=Strict` cookies.
 - Every game message is checked on the server against the composed
   `permit` rules, so students can only send what their role allows.
+
+
+---
 
 ## Project structure
 
